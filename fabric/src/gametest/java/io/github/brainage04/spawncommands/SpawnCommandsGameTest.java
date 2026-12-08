@@ -6,82 +6,83 @@ import net.minecraft.gametest.framework.GameTestHelper;
 
 public final class SpawnCommandsGameTest {
     @GameTest
-    public void allSpawnCommandsAreRegistered(GameTestHelper helper) {
+    public void allSpawnCommandsAreRegistered(final GameTestHelper helper) {
         SpawnCommandsGameTests.allSpawnCommandsAreRegistered(helper);
     }
 
     @GameTest
-    public void worldAndPersonalSpawnsTeleportToTheirConfiguredPositions(GameTestHelper helper) {
+    public void worldAndPersonalSpawnsTeleportToTheirConfiguredPositions(
+            final GameTestHelper helper) {
         SpawnCommandsGameTests.worldAndPersonalSpawnsTeleportToTheirConfiguredPositions(helper);
     }
 
     @GameTest
-    public void bedSpawnsResolveToTheVanillaStandUpPosition(GameTestHelper helper) {
+    public void bedSpawnsResolveToTheVanillaStandUpPosition(final GameTestHelper helper) {
         SpawnCommandsGameTests.bedSpawnsResolveToTheVanillaStandUpPosition(helper);
     }
 
     @GameTest
-    public void spawnSharingIsPerOwnerAndEnablesGuestTeleport(GameTestHelper helper) {
+    public void spawnSharingIsPerOwnerAndEnablesGuestTeleport(final GameTestHelper helper) {
         SpawnCommandsGameTests.spawnSharingIsPerOwnerAndEnablesGuestTeleport(helper);
     }
 
     @GameTest
-    public void missingPersonalSpawnsFailWithoutMovingThePlayer(GameTestHelper helper) {
+    public void missingPersonalSpawnsFailWithoutMovingThePlayer(final GameTestHelper helper) {
         SpawnCommandsGameTests.missingPersonalSpawnsFailWithoutMovingThePlayer(helper);
     }
 
     @GameTest
-    public void sharedSpawnCommandsEnforceGrantAndRevoke(GameTestHelper helper) {
+    public void sharedSpawnCommandsEnforceGrantAndRevoke(final GameTestHelper helper) {
         SpawnCommandsGameTests.sharedSpawnCommandsEnforceGrantAndRevoke(helper);
     }
 
     @GameTest
-    public void anchorSpawnsCrossDimensionsWithoutUsingACharge(GameTestHelper helper) {
+    public void anchorSpawnsCrossDimensionsWithoutUsingACharge(final GameTestHelper helper) {
         SpawnCommandsGameTests.anchorSpawnsCrossDimensionsWithoutUsingACharge(helper);
     }
 
     @GameTest
-    public void worldSpawnUsesItsConfiguredDimensionAndRotation(GameTestHelper helper) {
+    public void worldSpawnUsesItsConfiguredDimensionAndRotation(final GameTestHelper helper) {
         SpawnCommandsGameTests.worldSpawnUsesItsConfiguredDimensionAndRotation(helper);
     }
 
     @GameTest
-    public void messagesUseModFeedbackAndHelpIsRegistered(GameTestHelper helper) {
+    public void messagesUseModFeedbackAndHelpIsRegistered(final GameTestHelper helper) {
         SpawnCommandsGameTests.messagesUseModFeedbackAndHelpIsRegistered(helper);
     }
 
     @GameTest
-    public void worldSpawnLandsOnTopOfItsBlock(GameTestHelper helper) {
+    public void worldSpawnLandsOnTopOfItsBlock(final GameTestHelper helper) {
         SpawnCommandsGameTests.worldSpawnLandsOnTopOfItsBlock(helper);
     }
 
     @GameTest
-    public void obstructedWorldSpawnFailsWithoutMovingThePlayer(GameTestHelper helper) {
+    public void obstructedWorldSpawnFailsWithoutMovingThePlayer(final GameTestHelper helper) {
         SpawnCommandsGameTests.obstructedWorldSpawnFailsWithoutMovingThePlayer(helper);
     }
 
     @GameTest
-    public void ownersRevokeGuestsWhoAreOffline(GameTestHelper helper) {
+    public void ownersRevokeGuestsWhoAreOffline(final GameTestHelper helper) {
         SpawnCommandsGameTests.ownersRevokeGuestsWhoAreOffline(helper);
     }
 
     @GameTest
-    public void worldSpawnOverAFenceOrWallLandsOnItsTop(GameTestHelper helper) {
+    public void worldSpawnOverAFenceOrWallLandsOnItsTop(final GameTestHelper helper) {
         SpawnCommandsGameTests.worldSpawnOverAFenceOrWallLandsOnItsTop(helper);
     }
 
     @GameTest
-    public void worldSpawnInPowderSnowIsJudgedWhereItIs(GameTestHelper helper) {
+    public void worldSpawnInPowderSnowIsJudgedWhereItIs(final GameTestHelper helper) {
         SpawnCommandsGameTests.worldSpawnInPowderSnowIsJudgedWhereItIs(helper);
     }
 
     @GameTest
-    public void playerOnlyCommandsAnswerNonPlayersThroughModFeedback(GameTestHelper helper) {
+    public void playerOnlyCommandsAnswerNonPlayersThroughModFeedback(final GameTestHelper helper) {
         SpawnCommandsGameTests.playerOnlyCommandsAnswerNonPlayersThroughModFeedback(helper);
     }
 
     @GameTest
-    public void commandsClickForThePlayerThroughModFeedback(GameTestHelper helper) {
+    public void commandsClickForThePlayerThroughModFeedback(final GameTestHelper helper) {
         SpawnCommandsGameTests.commandsClickForThePlayerThroughModFeedback(helper);
     }
 
@@ -89,62 +90,65 @@ public final class SpawnCommandsGameTest {
     // load (20000 ticks took 3 s on one host and 90 s on another, 14 Nov 2026). These tests check
     // 2 min of wall time themselves, and the budget is only a backstop above that.
     @GameTest(maxTicks = 1000000)
-    public void worldSpawnInAnUnloadedChunkTeleportsAfterLoadingIt(GameTestHelper helper) {
+    public void worldSpawnInAnUnloadedChunkTeleportsAfterLoadingIt(final GameTestHelper helper) {
         SpawnCommandsGameTests.worldSpawnInAnUnloadedChunkTeleportsAfterLoadingIt(helper);
     }
 
     @GameTest
-    public void spawnsInLavaOrOverTheVoidFailWithoutMovingThePlayer(GameTestHelper helper) {
+    public void spawnsInLavaOrOverTheVoidFailWithoutMovingThePlayer(final GameTestHelper helper) {
         SpawnCommandsGameTests.spawnsInLavaOrOverTheVoidFailWithoutMovingThePlayer(helper);
     }
 
     @GameTest(maxTicks = 1000000)
-    public void aWorldSpawnInLavaInAnUnloadedChunkFailsOnceTheChunkLoads(GameTestHelper helper) {
+    public void aWorldSpawnInLavaInAnUnloadedChunkFailsOnceTheChunkLoads(
+            final GameTestHelper helper) {
         SpawnCommandsGameTests.aWorldSpawnInLavaInAnUnloadedChunkFailsOnceTheChunkLoads(helper);
     }
 
     @GameTest(maxTicks = 1000000)
-    public void aWorldSpawnInsideTheGroundOfAnUnloadedChunkStillFails(GameTestHelper helper) {
+    public void aWorldSpawnInsideTheGroundOfAnUnloadedChunkStillFails(final GameTestHelper helper) {
         SpawnCommandsGameTests.aWorldSpawnInsideTheGroundOfAnUnloadedChunkStillFails(helper);
     }
 
     @GameTest(maxTicks = 1000000)
-    public void aSecondSpawnRequestWhileTheChunkLoadsWaitsForTheLoadToo(GameTestHelper helper) {
+    public void aSecondSpawnRequestWhileTheChunkLoadsWaitsForTheLoadToo(
+            final GameTestHelper helper) {
         SpawnCommandsGameTests.aSecondSpawnRequestWhileTheChunkLoadsWaitsForTheLoadToo(helper);
     }
 
     @GameTest(maxTicks = 1000000)
-    public void aFinishedLoadLeavesTheTicketAnotherLoadStillNeeds(GameTestHelper helper) {
+    public void aFinishedLoadLeavesTheTicketAnotherLoadStillNeeds(final GameTestHelper helper) {
         SpawnTicketGameTests.aFinishedLoadLeavesTheTicketAnotherLoadStillNeeds(helper);
     }
 
     @GameTest
-    public void aReleaseWithoutALoadLeavesLaterTicketsAlone(GameTestHelper helper) {
+    public void aReleaseWithoutALoadLeavesLaterTicketsAlone(final GameTestHelper helper) {
         SpawnTicketGameTests.aReleaseWithoutALoadLeavesLaterTicketsAlone(helper);
     }
 
     @GameTest(maxTicks = 1000000)
-    public void aTicketAnotherModTookAwayIsTakenAgainBeforeArriving(GameTestHelper helper) {
+    public void aTicketAnotherModTookAwayIsTakenAgainBeforeArriving(final GameTestHelper helper) {
         SpawnTicketGameTests.aTicketAnotherModTookAwayIsTakenAgainBeforeArriving(helper);
     }
 
     @GameTest(maxTicks = 1000000)
-    public void aFailedArrivalIsReportedAndGivesTheTicketBack(GameTestHelper helper) {
+    public void aFailedArrivalIsReportedAndGivesTheTicketBack(final GameTestHelper helper) {
         SpawnTicketGameTests.aFailedArrivalIsReportedAndGivesTheTicketBack(helper);
     }
 
     @GameTest(maxTicks = 1000000)
-    public void aPlayerWhoLeavesDuringTheLoadGivesTheTicketBack(GameTestHelper helper) {
+    public void aPlayerWhoLeavesDuringTheLoadGivesTheTicketBack(final GameTestHelper helper) {
         SpawnTicketGameTests.aPlayerWhoLeavesDuringTheLoadGivesTheTicketBack(helper);
     }
 
     @GameTest(maxTicks = 1000000)
-    public void aSpotOverTwoChunksLoadsBothAgainWhenAnotherModTakesOne(GameTestHelper helper) {
+    public void aSpotOverTwoChunksLoadsBothAgainWhenAnotherModTakesOne(
+            final GameTestHelper helper) {
         SpawnTicketGameTests.aSpotOverTwoChunksLoadsBothAgainWhenAnotherModTakesOne(helper);
     }
 
     @GameTest
-    public void vanillaTpLeavesTheDestinationChunkUnloaded(GameTestHelper helper) {
+    public void vanillaTpLeavesTheDestinationChunkUnloaded(final GameTestHelper helper) {
         SpawnCommandsGameTests.vanillaTpLeavesTheDestinationChunkUnloaded(helper);
     }
 }

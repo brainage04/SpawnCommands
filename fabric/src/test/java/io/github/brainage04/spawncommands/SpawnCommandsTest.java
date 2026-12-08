@@ -22,10 +22,10 @@ class SpawnCommandsTest {
 
     @Test
     void keepsSpawnSharesOwnerScopedAndRevocable() {
-        SpawnAccessData data = new SpawnAccessData();
-        UUID owner = new UUID(0, 1);
-        UUID otherOwner = new UUID(0, 2);
-        UUID guest = new UUID(0, 3);
+        final SpawnAccessData data = new SpawnAccessData();
+        final UUID owner = new UUID(0, 1);
+        final UUID otherOwner = new UUID(0, 2);
+        final UUID guest = new UUID(0, 3);
 
         assertEquals(1, data.grant(owner, List.of(guest)));
         assertEquals(0, data.grant(owner, List.of(guest)));
@@ -37,17 +37,18 @@ class SpawnCommandsTest {
 
     @Test
     void persistsOwnerIsolationAndRevocationThroughTheSavedDataCodec() {
-        SpawnAccessData data = new SpawnAccessData();
-        UUID owner = new UUID(0, 1);
-        UUID otherOwner = new UUID(0, 2);
-        UUID guest = new UUID(0, 3);
-        UUID revokedGuest = new UUID(0, 4);
+        final SpawnAccessData data = new SpawnAccessData();
+        final UUID owner = new UUID(0, 1);
+        final UUID otherOwner = new UUID(0, 2);
+        final UUID guest = new UUID(0, 3);
+        final UUID revokedGuest = new UUID(0, 4);
         data.grant(owner, List.of(guest, revokedGuest));
         data.grant(otherOwner, List.of(revokedGuest));
         data.revoke(owner, List.of(revokedGuest));
 
-        var encoded = SpawnAccessData.TYPE.codec().encodeStart(JsonOps.INSTANCE, data).getOrThrow();
-        SpawnAccessData restored =
+        final var encoded =
+                SpawnAccessData.TYPE.codec().encodeStart(JsonOps.INSTANCE, data).getOrThrow();
+        final SpawnAccessData restored =
                 SpawnAccessData.TYPE.codec().parse(JsonOps.INSTANCE, encoded).getOrThrow();
         assertTrue(restored.allows(owner, guest));
         assertFalse(restored.allows(owner, revokedGuest));
@@ -59,9 +60,9 @@ class SpawnCommandsTest {
 
     @Test
     void marksOnlyEffectiveShareChangesForSaving() {
-        SpawnAccessData data = new SpawnAccessData();
-        UUID owner = new UUID(0, 1);
-        UUID guest = new UUID(0, 2);
+        final SpawnAccessData data = new SpawnAccessData();
+        final UUID owner = new UUID(0, 1);
+        final UUID guest = new UUID(0, 2);
         assertTrue(data.allows(owner, owner));
         assertEquals(0, data.grant(owner, List.of(owner)));
         assertFalse(data.isDirty());
@@ -82,9 +83,9 @@ class SpawnCommandsTest {
 
     @Test
     void aMalformedUuidDropsOnlyItsOwnEntry() {
-        String owner = "00000000-0000-0000-0000-000000000001";
-        String guest = "00000000-0000-0000-0000-000000000002";
-        var json =
+        final String owner = "00000000-0000-0000-0000-000000000001";
+        final String guest = "00000000-0000-0000-0000-000000000002";
+        final var json =
                 JsonParser.parseString(
                         "{\"shares\": {\""
                                 + owner
@@ -93,10 +94,10 @@ class SpawnCommandsTest {
                                 + "\", \"not-a-uuid\"], \"not-a-uuid\": [\""
                                 + guest
                                 + "\"]}}");
-        var result = SpawnAccessData.TYPE.codec().parse(JsonOps.INSTANCE, json);
+        final var result = SpawnAccessData.TYPE.codec().parse(JsonOps.INSTANCE, json);
         assertTrue(result.error().isPresent());
         // The server loads the partial result (SavedDataStorage.java:93-95).
-        SpawnAccessData data = result.resultOrPartial(error -> {}).orElseThrow();
+        final SpawnAccessData data = result.resultOrPartial(error -> {}).orElseThrow();
         assertTrue(data.allows(UUID.fromString(owner), UUID.fromString(guest)));
     }
 }

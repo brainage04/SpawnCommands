@@ -12,15 +12,15 @@ public final class SpawnCommandsShowcase {
     private SpawnCommandsShowcase() {}
 
     /** Keeps the chat open, so the film shows each command's reply. */
-    public static void openChat(ClientGameTestContext context) {
+    public static void openChat(final ClientGameTestContext context) {
         context.runOnClient(client -> client.setScreenAndShow(new ChatScreen("", false)));
     }
 
-    public static void closeChat(ClientGameTestContext context) {
+    public static void closeChat(final ClientGameTestContext context) {
         context.runOnClient(client -> client.setScreenAndShow(null));
     }
 
-    public static void worldSpawn(ClientGameTestContext context) {
+    public static void worldSpawn(final ClientGameTestContext context) {
         ClientGameTestRecorder.showStepAndHold(
                 context,
                 "spawncommands.world",
@@ -29,7 +29,7 @@ public final class SpawnCommandsShowcase {
                 SHOT_TICKS);
     }
 
-    public static void personalSpawn(ClientGameTestContext context) {
+    public static void personalSpawn(final ClientGameTestContext context) {
         ClientGameTestRecorder.showStepAndHold(
                 context,
                 "spawncommands.personal",
@@ -39,7 +39,7 @@ public final class SpawnCommandsShowcase {
                 SHOT_TICKS);
     }
 
-    public static void ownSpawn(ClientGameTestContext context) {
+    public static void ownSpawn(final ClientGameTestContext context) {
         ClientGameTestRecorder.showStepAndHold(
                 context,
                 "spawncommands.sharing",

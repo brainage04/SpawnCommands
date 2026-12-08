@@ -9,7 +9,7 @@ import net.neoforged.neoforge.event.RegisterCommandsEvent;
 
 @Mod(SpawnCommands.MOD_ID)
 public final class SpawnCommandsNeoForge {
-    public SpawnCommandsNeoForge(IEventBus modEventBus) {
+    public SpawnCommandsNeoForge(final IEventBus modEventBus) {
         SpawnCommands.initialize();
         NeoForge.EVENT_BUS.addListener(
                 (RegisterCommandsEvent event) ->
