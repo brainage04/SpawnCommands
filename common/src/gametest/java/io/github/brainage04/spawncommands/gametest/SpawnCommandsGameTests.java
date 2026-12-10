@@ -56,8 +56,8 @@ public final class SpawnCommandsGameTests {
 
     private SpawnCommandsGameTests() {}
 
-    public static void allSpawnCommandsAreRegistered(GameTestHelper helper) {
-        var root = helper.getLevel().getServer().getCommands().getDispatcher().getRoot();
+    public static void allSpawnCommandsAreRegistered(final GameTestHelper helper) {
+        final var root = helper.getLevel().getServer().getCommands().getDispatcher().getRoot();
         for (String command : List.of("spawn", "myspawn", "spawnof", "spawnshare")) {
             helper.assertTrue(
                     root.getChild(command) != null, "/" + command + " must be registered");
@@ -66,11 +66,11 @@ public final class SpawnCommandsGameTests {
     }
 
     public static void worldAndPersonalSpawnsTeleportToTheirConfiguredPositions(
-            GameTestHelper helper) {
+            final GameTestHelper helper) {
         try (GameTestPlayer mock = GameTestPlayer.mock(helper)) {
-            ServerPlayer player = mock.player();
-            var level = helper.getLevel();
-            BlockPos worldSpawn = helper.absolutePos(new BlockPos(4, 2, 4));
+            final ServerPlayer player = mock.player();
+            final var level = helper.getLevel();
+            final BlockPos worldSpawn = helper.absolutePos(new BlockPos(4, 2, 4));
             withWorldSpawn(
                     helper,
                     worldSpawn,
@@ -84,13 +84,13 @@ public final class SpawnCommandsGameTests {
                                 "/spawn must use the configured world spawn position");
                     });
 
-            BlockPos personalSpawn = helper.absolutePos(new BlockPos(2, 2, 2));
+            final BlockPos personalSpawn = helper.absolutePos(new BlockPos(2, 2, 2));
             player.setRespawnPosition(
                     new ServerPlayer.RespawnConfig(
                             LevelData.RespawnData.of(level.dimension(), personalSpawn, 45.0F, 0.0F),
                             true),
                     false);
-            Vec3 expected =
+            final Vec3 expected =
                     new Vec3(
                             personalSpawn.getX() + 0.5D,
                             personalSpawn.getY() + 0.1D,
@@ -102,26 +102,26 @@ public final class SpawnCommandsGameTests {
         helper.succeed();
     }
 
-    public static void bedSpawnsResolveToTheVanillaStandUpPosition(GameTestHelper helper) {
+    public static void bedSpawnsResolveToTheVanillaStandUpPosition(final GameTestHelper helper) {
         try (GameTestPlayer mock = GameTestPlayer.mock(helper)) {
-            ServerPlayer player = mock.player();
-            var level = helper.getLevel();
+            final ServerPlayer player = mock.player();
+            final var level = helper.getLevel();
             for (int x = 0; x < 5; x++) {
                 for (int z = 0; z < 5; z++) {
                     helper.setBlock(new BlockPos(x, 0, z), Blocks.STONE);
                 }
             }
-            BlockPos foot = new BlockPos(2, 1, 1);
-            BlockPos head = new BlockPos(2, 1, 2);
+            final BlockPos foot = new BlockPos(2, 1, 1);
+            final BlockPos head = new BlockPos(2, 1, 2);
             helper.setBlock(foot, bed(BedPart.FOOT));
             helper.setBlock(head, bed(BedPart.HEAD));
-            BlockPos bed = helper.absolutePos(head);
-            float yaw = 30.0F;
+            final BlockPos bed = helper.absolutePos(head);
+            final float yaw = 30.0F;
             player.setRespawnPosition(
                     new ServerPlayer.RespawnConfig(
                             LevelData.RespawnData.of(level.dimension(), bed, yaw, 0.0F), false),
                     false);
-            Vec3 expected =
+            final Vec3 expected =
                     BedBlock.findStandUpPosition(
                                     EntityTypes.PLAYER, level, bed, Direction.SOUTH, yaw)
                             .orElseThrow(
@@ -137,23 +137,23 @@ public final class SpawnCommandsGameTests {
         helper.succeed();
     }
 
-    public static void spawnSharingIsPerOwnerAndEnablesGuestTeleport(GameTestHelper helper) {
+    public static void spawnSharingIsPerOwnerAndEnablesGuestTeleport(final GameTestHelper helper) {
         try (GameTestPlayer ownerPlayer = GameTestPlayer.mock(helper);
                 GameTestPlayer guestPlayer = GameTestPlayer.mock(helper)) {
-            ServerPlayer owner = ownerPlayer.player();
-            ServerPlayer guest = guestPlayer.player();
+            final ServerPlayer owner = ownerPlayer.player();
+            final ServerPlayer guest = guestPlayer.player();
             helper.assertTrue(
                     !owner.getUUID().equals(guest.getUUID()),
                     "Mock players must have distinct identities");
-            var level = helper.getLevel();
-            BlockPos ownerSpawn = helper.absolutePos(new BlockPos(3, 2, 3));
+            final var level = helper.getLevel();
+            final BlockPos ownerSpawn = helper.absolutePos(new BlockPos(3, 2, 3));
             owner.setRespawnPosition(
                     new ServerPlayer.RespawnConfig(
                             LevelData.RespawnData.of(level.dimension(), ownerSpawn, 90.0F, 0.0F),
                             true),
                     false);
 
-            SpawnAccessData access = SpawnAccessData.get(level.getServer());
+            final SpawnAccessData access = SpawnAccessData.get(level.getServer());
             access.revoke(owner.getUUID(), List.of(guest.getUUID()));
             helper.assertTrue(
                     !access.allows(owner.getUUID(), guest.getUUID()),
@@ -162,7 +162,7 @@ public final class SpawnCommandsGameTests {
             helper.assertTrue(
                     access.allows(owner.getUUID(), guest.getUUID()),
                     "/spawnshare must grant only the owner's access entry");
-            Vec3 expected =
+            final Vec3 expected =
                     new Vec3(
                             ownerSpawn.getX() + 0.5D,
                             ownerSpawn.getY() + 0.1D,
@@ -173,21 +173,22 @@ public final class SpawnCommandsGameTests {
         helper.succeed();
     }
 
-    public static void worldSpawnUsesItsConfiguredDimensionAndRotation(GameTestHelper helper) {
-        var server = helper.getLevel().getServer();
-        var overworld = server.overworld();
-        var nether = server.getLevel(net.minecraft.world.level.Level.NETHER);
+    public static void worldSpawnUsesItsConfiguredDimensionAndRotation(
+            final GameTestHelper helper) {
+        final var server = helper.getLevel().getServer();
+        final var overworld = server.overworld();
+        final var nether = server.getLevel(net.minecraft.world.level.Level.NETHER);
         helper.assertTrue(nether != null, "The Nether must be available");
-        LevelData.RespawnData previous = overworld.getLevelData().getRespawnData();
-        BlockPos origin = helper.absolutePos(new BlockPos(2, 2, 2));
-        BlockPos destination = new BlockPos(origin.getX(), 80, origin.getZ());
+        final LevelData.RespawnData previous = overworld.getLevelData().getRespawnData();
+        final BlockPos origin = helper.absolutePos(new BlockPos(2, 2, 2));
+        final BlockPos destination = new BlockPos(origin.getX(), 80, origin.getZ());
         // The spawn's chunk is loaded here, so the teleport is immediate; a spawn whose chunk
         // nobody has loaded is covered by the unloaded-chunk tests.
         nether.getChunk(
                 SectionPos.blockToSectionCoord(destination.getX()),
                 SectionPos.blockToSectionCoord(destination.getZ()));
         try (GameTestPlayer mock = GameTestPlayer.mock(helper)) {
-            ServerPlayer player = mock.player();
+            final ServerPlayer player = mock.player();
             nether.setRespawnData(
                     LevelData.RespawnData.of(nether.dimension(), destination, 123.0F, 14.0F));
             helper.assertTrue(
@@ -206,17 +207,18 @@ public final class SpawnCommandsGameTests {
         helper.succeed();
     }
 
-    public static void missingPersonalSpawnsFailWithoutMovingThePlayer(GameTestHelper helper) {
+    public static void missingPersonalSpawnsFailWithoutMovingThePlayer(
+            final GameTestHelper helper) {
         try (GameTestPlayer mock = GameTestPlayer.mock(helper)) {
-            ServerPlayer player = mock.player();
-            Vec3 before = player.position();
+            final ServerPlayer player = mock.player();
+            final Vec3 before = player.position();
             helper.assertTrue(
                     SpawnTeleportService.teleportToPersonalSpawn(player, player) == 0,
                     "A player without a personal spawn must not be teleported");
             helper.assertTrue(
                     player.position().equals(before), "A missing spawn must not move the player");
 
-            BlockPos missingBed = helper.absolutePos(new BlockPos(2, 2, 2));
+            final BlockPos missingBed = helper.absolutePos(new BlockPos(2, 2, 2));
             player.setRespawnPosition(
                     new ServerPlayer.RespawnConfig(
                             LevelData.RespawnData.of(
@@ -247,30 +249,30 @@ public final class SpawnCommandsGameTests {
         helper.succeed();
     }
 
-    public static void sharedSpawnCommandsEnforceGrantAndRevoke(GameTestHelper helper) {
-        var server = helper.getLevel().getServer();
-        SpawnAccessData access = SpawnAccessData.get(server);
+    public static void sharedSpawnCommandsEnforceGrantAndRevoke(final GameTestHelper helper) {
+        final var server = helper.getLevel().getServer();
+        final SpawnAccessData access = SpawnAccessData.get(server);
         try (GameTestPlayer ownerPlayer = GameTestPlayer.mock(helper);
                 GameTestPlayer guestPlayer = GameTestPlayer.mock(helper)) {
-            ServerPlayer owner = ownerPlayer.player();
-            ServerPlayer guest = guestPlayer.player();
-            String ownerTag = "spawncommands-owner-" + owner.getUUID();
-            String guestTag = "spawncommands-guest-" + guest.getUUID();
+            final ServerPlayer owner = ownerPlayer.player();
+            final ServerPlayer guest = guestPlayer.player();
+            final String ownerTag = "spawncommands-owner-" + owner.getUUID();
+            final String guestTag = "spawncommands-guest-" + guest.getUUID();
             owner.addTag(ownerTag);
             guest.addTag(guestTag);
-            var ownerSource = withServerPermissions(owner);
-            var guestSource = withServerPermissions(guest);
-            BlockPos destination = helper.absolutePos(new BlockPos(3, 2, 3));
+            final var ownerSource = withServerPermissions(owner);
+            final var guestSource = withServerPermissions(guest);
+            final BlockPos destination = helper.absolutePos(new BlockPos(3, 2, 3));
             owner.setRespawnPosition(
                     new ServerPlayer.RespawnConfig(
                             LevelData.RespawnData.of(
                                     helper.getLevel().dimension(), destination, 75.0F, 12.0F),
                             true),
                     false);
-            String target = "@a[tag=" + ownerTag + ",limit=1]";
-            String guests = "@a[tag=" + guestTag + "]";
+            final String target = "@a[tag=" + ownerTag + ",limit=1]";
+            final String guests = "@a[tag=" + guestTag + "]";
             try {
-                Vec3 initial = guest.position();
+                final Vec3 initial = guest.position();
                 helper.assertTrue(
                         execute(guestSource, "spawnof " + target) == 0,
                         "Unshared /spawnof must fail");
@@ -294,7 +296,7 @@ public final class SpawnCommandsGameTests {
                 helper.assertTrue(
                         execute(ownerSource, "spawnshare revoke " + guests) == 1,
                         "Revocation must remove access");
-                Vec3 afterTeleport = guest.position();
+                final Vec3 afterTeleport = guest.position();
                 helper.assertTrue(
                         execute(guestSource, "spawnof " + target) == 0,
                         "Revoked /spawnof must fail");
@@ -310,7 +312,7 @@ public final class SpawnCommandsGameTests {
                                 helper.assertTrue(
                                         execute(guest, "spawn") == 1,
                                         "/spawn must execute for a player"));
-                var consoleOutput = new CapturedCommandOutput();
+                final var consoleOutput = new CapturedCommandOutput();
                 server.getCommands()
                         .performPrefixedCommand(consoleOutput.source(server), "myspawn");
                 helper.assertTrue(
@@ -331,21 +333,22 @@ public final class SpawnCommandsGameTests {
         helper.succeed();
     }
 
-    public static void anchorSpawnsCrossDimensionsWithoutUsingACharge(GameTestHelper helper) {
-        var nether = helper.getLevel().getServer().getLevel(net.minecraft.world.level.Level.NETHER);
+    public static void anchorSpawnsCrossDimensionsWithoutUsingACharge(final GameTestHelper helper) {
+        final var nether =
+                helper.getLevel().getServer().getLevel(net.minecraft.world.level.Level.NETHER);
         helper.assertTrue(nether != null, "The Nether must be available");
-        BlockPos origin = helper.absolutePos(new BlockPos(2, 2, 2));
-        BlockPos anchor = new BlockPos(origin.getX(), 80, origin.getZ());
-        Map<BlockPos, BlockState> previous = new HashMap<>();
+        final BlockPos origin = helper.absolutePos(new BlockPos(2, 2, 2));
+        final BlockPos anchor = new BlockPos(origin.getX(), 80, origin.getZ());
+        final Map<BlockPos, BlockState> previous = new HashMap<>();
         for (BlockPos pos :
                 BlockPos.betweenClosed(anchor.offset(-2, -1, -2), anchor.offset(2, 2, 2))) {
-            BlockPos saved = pos.immutable();
+            final BlockPos saved = pos.immutable();
             previous.put(saved, nether.getBlockState(saved));
         }
         try (GameTestPlayer ownerPlayer = GameTestPlayer.mock(helper);
                 GameTestPlayer guestPlayer = GameTestPlayer.mock(helper)) {
-            ServerPlayer owner = ownerPlayer.player();
-            ServerPlayer guest = guestPlayer.player();
+            final ServerPlayer owner = ownerPlayer.player();
+            final ServerPlayer guest = guestPlayer.player();
             previous.keySet()
                     .forEach(
                             pos ->
@@ -364,7 +367,7 @@ public final class SpawnCommandsGameTests {
                             LevelData.RespawnData.of(nether.dimension(), anchor, 35.0F, 0.0F),
                             false),
                     false);
-            Vec3 expected =
+            final Vec3 expected =
                     RespawnAnchorBlock.findStandUpPosition(EntityTypes.PLAYER, nether, anchor)
                             .orElseThrow(
                                     () ->
@@ -380,7 +383,7 @@ public final class SpawnCommandsGameTests {
                     nether.getBlockState(anchor).getValue(RespawnAnchorBlock.CHARGE) == 3,
                     "Teleport must not consume an anchor charge");
             nether.setBlockAndUpdate(anchor, Blocks.RESPAWN_ANCHOR.defaultBlockState());
-            Vec3 beforeFailure = guest.position();
+            final Vec3 beforeFailure = guest.position();
             helper.assertTrue(
                     SpawnTeleportService.teleportToPersonalSpawn(guest, owner) == 0,
                     "An uncharged anchor must fail");
@@ -393,12 +396,12 @@ public final class SpawnCommandsGameTests {
         helper.succeed();
     }
 
-    public static void messagesUseModFeedbackAndHelpIsRegistered(GameTestHelper helper) {
+    public static void messagesUseModFeedbackAndHelpIsRegistered(final GameTestHelper helper) {
         try (var owner = GameTestPlayer.join(helper, "SpawnOwner").gameMode(GameType.SPECTATOR);
                 var guest =
                         GameTestPlayer.join(helper, "SpawnGuest").gameMode(GameType.SPECTATOR)) {
-            var ownerSource = withServerPermissions(owner.player());
-            String guestSelector = "@a[name=" + guest.player().getScoreboardName() + "]";
+            final var ownerSource = withServerPermissions(owner.player());
+            final String guestSelector = "@a[name=" + guest.player().getScoreboardName() + "]";
             owner.clearMessages();
             helper.assertTrue(
                     execute(ownerSource, "spawnshare " + guestSelector) == 1,
@@ -459,7 +462,7 @@ public final class SpawnCommandsGameTests {
                                                 && entry.helpCommand().equals("/spawncommands help")
                                                 && entry.adminConfigCommand() == null),
                 "SpawnCommands must be registered in /servermods");
-        var output = new CapturedCommandOutput();
+        final var output = new CapturedCommandOutput();
         helper.getLevel()
                 .getServer()
                 .getCommands()
@@ -473,18 +476,18 @@ public final class SpawnCommandsGameTests {
         helper.succeed();
     }
 
-    public static void worldSpawnLandsOnTopOfItsBlock(GameTestHelper helper) {
-        List<Block> blocks =
+    public static void worldSpawnLandsOnTopOfItsBlock(final GameTestHelper helper) {
+        final List<Block> blocks =
                 List.of(Blocks.FARMLAND, Blocks.DIRT_PATH, Blocks.SOUL_SAND, Blocks.STONE);
-        List<Double> heights = List.of(15.0D / 16.0D, 15.0D / 16.0D, 14.0D / 16.0D, 1.0D);
+        final List<Double> heights = List.of(15.0D / 16.0D, 15.0D / 16.0D, 14.0D / 16.0D, 1.0D);
         try (GameTestPlayer mock = GameTestPlayer.mock(helper)) {
-            ServerPlayer player = mock.player();
+            final ServerPlayer player = mock.player();
             for (int i = 0; i < blocks.size(); i++) {
-                BlockPos block = new BlockPos(1 + 2 * (i % 2), 1, 1 + 2 * (i / 2));
+                final BlockPos block = new BlockPos(1 + 2 * (i % 2), 1, 1 + 2 * (i / 2));
                 helper.setBlock(block, blocks.get(i));
-                BlockPos spawn = helper.absolutePos(block);
-                Vec3 expected = Vec3.upFromBottomCenterOf(spawn, heights.get(i));
-                String landed = blocks.get(i).toString();
+                final BlockPos spawn = helper.absolutePos(block);
+                final Vec3 expected = Vec3.upFromBottomCenterOf(spawn, heights.get(i));
+                final String landed = blocks.get(i).toString();
                 withWorldSpawn(
                         helper,
                         spawn,
@@ -506,14 +509,15 @@ public final class SpawnCommandsGameTests {
         helper.succeed();
     }
 
-    public static void obstructedWorldSpawnFailsWithoutMovingThePlayer(GameTestHelper helper) {
+    public static void obstructedWorldSpawnFailsWithoutMovingThePlayer(
+            final GameTestHelper helper) {
         try (GameTestPlayer joined = GameTestPlayer.join(helper, "SpawnBuiltOver")) {
-            ServerPlayer player = joined.player();
-            BlockPos buried = new BlockPos(2, 1, 2);
+            final ServerPlayer player = joined.player();
+            final BlockPos buried = new BlockPos(2, 1, 2);
             helper.setBlock(buried, Blocks.STONE);
             helper.setBlock(buried.above(), Blocks.STONE);
             joined.moveTo(helper, new BlockPos(5, 1, 5));
-            Vec3 before = player.position();
+            final Vec3 before = player.position();
             joined.clearMessages();
             withWorldSpawn(
                     helper,
@@ -531,7 +535,7 @@ public final class SpawnCommandsGameTests {
                     "[SpawnCommands] Could not teleport to world spawn because it is obstructed.",
                     0xFF5555);
 
-            BlockPos gap = new BlockPos(4, 1, 2);
+            final BlockPos gap = new BlockPos(4, 1, 2);
             helper.setBlock(gap.above(), Blocks.STONE);
             withWorldSpawn(
                     helper,
@@ -545,18 +549,18 @@ public final class SpawnCommandsGameTests {
         helper.succeed();
     }
 
-    public static void worldSpawnOverAFenceOrWallLandsOnItsTop(GameTestHelper helper) {
-        List<Block> blocks = List.of(Blocks.OAK_FENCE, Blocks.COBBLESTONE_WALL);
+    public static void worldSpawnOverAFenceOrWallLandsOnItsTop(final GameTestHelper helper) {
+        final List<Block> blocks = List.of(Blocks.OAK_FENCE, Blocks.COBBLESTONE_WALL);
         try (GameTestPlayer mock = GameTestPlayer.mock(helper)) {
-            ServerPlayer player = mock.player();
+            final ServerPlayer player = mock.player();
             for (int i = 0; i < blocks.size(); i++) {
-                BlockPos block = new BlockPos(1 + 2 * i, 1, 1);
+                final BlockPos block = new BlockPos(1 + 2 * i, 1, 1);
                 helper.setBlock(block, blocks.get(i));
                 // /setworldspawn while standing on the fence stores the block above it
                 // (SetWorldSpawnCommand.java:21).
-                BlockPos spawn = helper.absolutePos(block.above());
-                Vec3 expected = Vec3.upFromBottomCenterOf(spawn, 0.5D);
-                String landed = blocks.get(i).toString();
+                final BlockPos spawn = helper.absolutePos(block.above());
+                final Vec3 expected = Vec3.upFromBottomCenterOf(spawn, 0.5D);
+                final String landed = blocks.get(i).toString();
                 withWorldSpawn(
                         helper,
                         spawn,
@@ -579,14 +583,14 @@ public final class SpawnCommandsGameTests {
         helper.succeed();
     }
 
-    public static void worldSpawnInPowderSnowIsJudgedWhereItIs(GameTestHelper helper) {
-        BlockPos block = new BlockPos(2, 2, 2);
+    public static void worldSpawnInPowderSnowIsJudgedWhereItIs(final GameTestHelper helper) {
+        final BlockPos block = new BlockPos(2, 2, 2);
         helper.setBlock(block.below(), Blocks.STONE);
         helper.setBlock(block, Blocks.POWDER_SNOW);
-        BlockPos spawn = helper.absolutePos(block);
-        Vec3 expected = Vec3.atBottomCenterOf(spawn);
+        final BlockPos spawn = helper.absolutePos(block);
+        final Vec3 expected = Vec3.atBottomCenterOf(spawn);
         try (GameTestPlayer mock = GameTestPlayer.mock(helper)) {
-            ServerPlayer player = mock.player();
+            final ServerPlayer player = mock.player();
             player.setItemSlot(EquipmentSlot.FEET, new ItemStack(Items.LEATHER_BOOTS));
             // From above, powder snow is solid to a player in leather boots where they stand
             // now, but not at the spawn.
@@ -609,16 +613,16 @@ public final class SpawnCommandsGameTests {
         helper.succeed();
     }
 
-    public static void ownersRevokeGuestsWhoAreOffline(GameTestHelper helper) {
-        GameProfile leaver = new GameProfile(UUID.randomUUID(), "SpawnLeaver");
+    public static void ownersRevokeGuestsWhoAreOffline(final GameTestHelper helper) {
+        final GameProfile leaver = new GameProfile(UUID.randomUUID(), "SpawnLeaver");
         try (GameTestPlayer owner = GameTestPlayer.join(helper, "SpawnKeeper")) {
             try (GameTestPlayer guest = GameTestPlayer.join(helper, leaver)) {
-                String share = "spawnshare " + guest.player().getScoreboardName();
+                final String share = "spawnshare " + guest.player().getScoreboardName();
                 helper.assertTrue(
                         execute(owner.player(), share) == 1,
                         "Sharing with an online player by name must work");
             }
-            List<String> suggested = suggestions(owner.player(), "spawnshare revoke ");
+            final List<String> suggested = suggestions(owner.player(), "spawnshare revoke ");
             helper.assertTrue(
                     suggested.contains("SpawnLeaver"),
                     "Revoke must suggest the offline guest, got " + suggested);
@@ -634,10 +638,11 @@ public final class SpawnCommandsGameTests {
         helper.succeed();
     }
 
-    public static void playerOnlyCommandsAnswerNonPlayersThroughModFeedback(GameTestHelper helper) {
-        MinecraftServer server = helper.getLevel().getServer();
+    public static void playerOnlyCommandsAnswerNonPlayersThroughModFeedback(
+            final GameTestHelper helper) {
+        final MinecraftServer server = helper.getLevel().getServer();
         for (String command : List.of("spawn", "myspawn", "spawnshare @a")) {
-            var output = new CapturedCommandOutput();
+            final var output = new CapturedCommandOutput();
             server.getCommands().performPrefixedCommand(output.source(server), command);
             helper.assertTrue(
                     output.text()
@@ -651,7 +656,7 @@ public final class SpawnCommandsGameTests {
         helper.succeed();
     }
 
-    public static void commandsClickForThePlayerThroughModFeedback(GameTestHelper helper) {
+    public static void commandsClickForThePlayerThroughModFeedback(final GameTestHelper helper) {
         withWorldSpawn(
                 helper,
                 helper.absolutePos(new BlockPos(2, 1, 2)),
@@ -659,7 +664,7 @@ public final class SpawnCommandsGameTests {
                     try (GameTestPlayer clicked = GameTestPlayer.join(helper, "SpawnClicked")) {
                         clicked.clearMessages();
                         clicked.command("spawn");
-                        Sent sent = drain(clicked);
+                        final Sent sent = drain(clicked);
                         helper.assertTrue(
                                 sent.messages()
                                         .equals(
@@ -670,7 +675,7 @@ public final class SpawnCommandsGameTests {
                                 sent.sounds().size() == 1,
                                 "A player command must send one click sound, got "
                                         + sent.sounds().size());
-                        ClientboundSoundPacket click = sent.sounds().getFirst();
+                        final ClientboundSoundPacket click = sent.sounds().getFirst();
                         helper.assertTrue(
                                 click.getSound()
                                                 .value()
@@ -692,16 +697,18 @@ public final class SpawnCommandsGameTests {
     private record Sent(List<String> messages, List<ClientboundSoundPacket> sounds) {}
 
     /** Everything the player's client was sent since the last drain, waiting for nothing. */
-    private static Sent drain(GameTestPlayer player) {
-        List<String> messages = new ArrayList<>();
-        List<ClientboundSoundPacket> sounds = new ArrayList<>();
+    private static Sent drain(final GameTestPlayer player) {
+        final List<String> messages = new ArrayList<>();
+        final List<ClientboundSoundPacket> sounds = new ArrayList<>();
         player.channel().runPendingTasks();
         player.channel().flushOutbound();
         Object outbound;
         while ((outbound = player.channel().readOutbound()) != null) {
             if (outbound
                     instanceof ClientboundSystemChatPacket(Component content, boolean overlay)) {
-                if (!overlay) messages.add(content.getString());
+                if (!overlay) {
+                    messages.add(content.getString());
+                }
             } else if (outbound instanceof ClientboundSoundPacket sound) {
                 sounds.add(sound);
             }
@@ -710,18 +717,19 @@ public final class SpawnCommandsGameTests {
         return new Sent(messages, sounds);
     }
 
-    public static void vanillaTpLeavesTheDestinationChunkUnloaded(GameTestHelper helper) {
-        ServerLevel level = helper.getLevel();
+    public static void vanillaTpLeavesTheDestinationChunkUnloaded(final GameTestHelper helper) {
+        final ServerLevel level = helper.getLevel();
         try (GameTestPlayer vanilla = GameTestPlayer.join(helper, "SpawnVanilla")) {
-            ServerPlayer moved = vanilla.player();
+            final ServerPlayer moved = vanilla.player();
             vanilla.moveTo(helper, new BlockPos(3, 1, 3));
-            BlockPos other = helper.absolutePos(new BlockPos(3, 1, 3)).offset(100_000, 0, 20_000);
-            int otherChunkX = SectionPos.blockToSectionCoord(other.getX());
-            int otherChunkZ = SectionPos.blockToSectionCoord(other.getZ());
+            final BlockPos other =
+                    helper.absolutePos(new BlockPos(3, 1, 3)).offset(100_000, 0, 20_000);
+            final int otherChunkX = SectionPos.blockToSectionCoord(other.getX());
+            final int otherChunkZ = SectionPos.blockToSectionCoord(other.getZ());
             helper.assertTrue(
                     !level.hasChunk(otherChunkX, otherChunkZ),
                     "The /tp destination's chunk must not be loaded before /tp");
-            Vec3 teleported = Vec3.atBottomCenterOf(other);
+            final Vec3 teleported = Vec3.atBottomCenterOf(other);
             // Vec3Argument does not take the exponent notation Double.toString uses past 10^7.
             execute(
                     withServerPermissions(moved),
@@ -753,32 +761,33 @@ public final class SpawnCommandsGameTests {
     // waiting on far chunks in the same batch finished.
     private static final long LOAD_TIMEOUT_NANOS = 120_000_000_000L;
 
-    private static void assertStillLoading(GameTestHelper helper, long started) {
+    private static void assertStillLoading(final GameTestHelper helper, final long started) {
         if (System.nanoTime() - started > LOAD_TIMEOUT_NANOS) {
             helper.fail("The chunk did not load or unload within 2 min of wall time");
         }
     }
 
-    public static void worldSpawnInAnUnloadedChunkTeleportsAfterLoadingIt(GameTestHelper helper) {
-        ServerLevel level = helper.getLevel();
+    public static void worldSpawnInAnUnloadedChunkTeleportsAfterLoadingIt(
+            final GameTestHelper helper) {
+        final ServerLevel level = helper.getLevel();
         // Closed inside the final assertion, which runs after this method has returned.
-        GameTestPlayer joined = GameTestPlayer.join(helper, "SpawnFaraway");
-        ServerPlayer player = joined.player();
+        final GameTestPlayer joined = GameTestPlayer.join(helper, "SpawnFaraway");
+        final ServerPlayer player = joined.player();
         joined.moveTo(helper, new BlockPos(5, 1, 5));
-        BlockPos here = helper.absolutePos(new BlockPos(5, 1, 5));
+        final BlockPos here = helper.absolutePos(new BlockPos(5, 1, 5));
         // The GameTest world is flat (WorldPresets.FLAT_ALL_DIMENSIONS, GameTestServer.java:122),
         // so the surface of a chunk far away is at the surface height here.
-        BlockPos far =
+        final BlockPos far =
                 new BlockPos(
                         here.getX() + 100_000,
                         level.getHeight(Heightmap.Types.MOTION_BLOCKING, here.getX(), here.getZ()),
                         here.getZ());
-        int farChunkX = SectionPos.blockToSectionCoord(far.getX());
-        int farChunkZ = SectionPos.blockToSectionCoord(far.getZ());
+        final int farChunkX = SectionPos.blockToSectionCoord(far.getX());
+        final int farChunkZ = SectionPos.blockToSectionCoord(far.getZ());
         helper.assertTrue(
                 !level.hasChunk(farChunkX, farChunkZ),
                 "The spawn's chunk must not be loaded before /spawn");
-        Vec3 expected = Vec3.atBottomCenterOf(far);
+        final Vec3 expected = Vec3.atBottomCenterOf(far);
         withWorldSpawn(
                 helper,
                 far,
@@ -791,7 +800,7 @@ public final class SpawnCommandsGameTests {
         // The chunk ticket is given back once the teleport attempt is done, and a joined test
         // player never adds the ticket of its own position (its connection does not tick), so the
         // chunk being loaded again is not what this waits for: the arrival is.
-        long started = System.nanoTime();
+        final long started = System.nanoTime();
         helper.succeedWhen(
                 () -> {
                     assertStillLoading(helper, started);
@@ -806,22 +815,22 @@ public final class SpawnCommandsGameTests {
     }
 
     public static void aWorldSpawnInsideTheGroundOfAnUnloadedChunkStillFails(
-            GameTestHelper helper) {
-        ServerLevel level = helper.getLevel();
+            final GameTestHelper helper) {
+        final ServerLevel level = helper.getLevel();
         // Closed inside the final assertion, which runs after this method has returned.
-        GameTestPlayer joined = GameTestPlayer.join(helper, "SpawnBuriedFaraway");
-        ServerPlayer player = joined.player();
+        final GameTestPlayer joined = GameTestPlayer.join(helper, "SpawnBuriedFaraway");
+        final ServerPlayer player = joined.player();
         joined.moveTo(helper, new BlockPos(5, 1, 5));
-        BlockPos buried =
+        final BlockPos buried =
                 helper.absolutePos(new BlockPos(5, 1, 5))
                         .offset(100_000, 0, 192_000)
                         .atY(level.getMinY());
-        int chunkX = SectionPos.blockToSectionCoord(buried.getX());
-        int chunkZ = SectionPos.blockToSectionCoord(buried.getZ());
+        final int chunkX = SectionPos.blockToSectionCoord(buried.getX());
+        final int chunkZ = SectionPos.blockToSectionCoord(buried.getZ());
         helper.assertTrue(
                 !level.hasChunk(chunkX, chunkZ),
                 "The buried spawn's chunk must not be loaded before /spawn");
-        Vec3 before = player.position();
+        final Vec3 before = player.position();
         joined.clearMessages();
         withWorldSpawn(
                 helper,
@@ -831,7 +840,7 @@ public final class SpawnCommandsGameTests {
                                 execute(player, "spawn") == 1,
                                 "A world spawn in a chunk nobody loaded is accepted while its"
                                         + " chunk loads"));
-        long started = System.nanoTime();
+        final long started = System.nanoTime();
         helper.succeedWhen(
                 () -> {
                     assertStillLoading(helper, started);
@@ -849,14 +858,15 @@ public final class SpawnCommandsGameTests {
                 });
     }
 
-    public static void spawnsInLavaOrOverTheVoidFailWithoutMovingThePlayer(GameTestHelper helper) {
-        ServerLevel level = helper.getLevel();
+    public static void spawnsInLavaOrOverTheVoidFailWithoutMovingThePlayer(
+            final GameTestHelper helper) {
+        final ServerLevel level = helper.getLevel();
         try (GameTestPlayer joined = GameTestPlayer.join(helper, "SpawnDangerous")) {
-            ServerPlayer player = joined.player();
+            final ServerPlayer player = joined.player();
             joined.moveTo(helper, new BlockPos(5, 1, 5));
-            Vec3 before = player.position();
+            final Vec3 before = player.position();
 
-            BlockPos lava = new BlockPos(2, 1, 2);
+            final BlockPos lava = new BlockPos(2, 1, 2);
             helper.setBlock(lava, Blocks.LAVA);
             joined.clearMessages();
             withWorldSpawn(
@@ -874,7 +884,8 @@ public final class SpawnCommandsGameTests {
                     "[SpawnCommands] Could not teleport to world spawn because it is in lava.",
                     0xFF5555);
 
-            BlockPos overVoid = helper.absolutePos(new BlockPos(5, 1, 5)).offset(2_000, 0, 2_000);
+            final BlockPos overVoid =
+                    helper.absolutePos(new BlockPos(5, 1, 5)).offset(2_000, 0, 2_000);
             level.getChunk(
                     SectionPos.blockToSectionCoord(overVoid.getX()),
                     SectionPos.blockToSectionCoord(overVoid.getZ()));
@@ -907,25 +918,25 @@ public final class SpawnCommandsGameTests {
     }
 
     public static void aSecondSpawnRequestWhileTheChunkLoadsWaitsForTheLoadToo(
-            GameTestHelper helper) {
-        ServerLevel level = helper.getLevel();
+            final GameTestHelper helper) {
+        final ServerLevel level = helper.getLevel();
         // Closed inside the final assertion, which runs after this method has returned.
-        GameTestPlayer joined = GameTestPlayer.join(helper, "SpawnTwice");
-        ServerPlayer player = joined.player();
+        final GameTestPlayer joined = GameTestPlayer.join(helper, "SpawnTwice");
+        final ServerPlayer player = joined.player();
         joined.moveTo(helper, new BlockPos(5, 1, 5));
-        BlockPos here = helper.absolutePos(new BlockPos(5, 1, 5));
-        BlockPos far =
+        final BlockPos here = helper.absolutePos(new BlockPos(5, 1, 5));
+        final BlockPos far =
                 new BlockPos(
                         here.getX() + 100_000,
                         level.getHeight(Heightmap.Types.MOTION_BLOCKING, here.getX(), here.getZ()),
                         here.getZ() + 48_000);
-        int chunkX = SectionPos.blockToSectionCoord(far.getX());
-        int chunkZ = SectionPos.blockToSectionCoord(far.getZ());
+        final int chunkX = SectionPos.blockToSectionCoord(far.getX());
+        final int chunkZ = SectionPos.blockToSectionCoord(far.getZ());
         helper.assertTrue(
                 !level.hasChunk(chunkX, chunkZ),
                 "The spawn's chunk must not be loaded before /spawn");
-        Vec3 expected = Vec3.atBottomCenterOf(far);
-        Vec3 before = player.position();
+        final Vec3 expected = Vec3.atBottomCenterOf(far);
+        final Vec3 before = player.position();
         joined.clearMessages();
         withWorldSpawn(
                 helper,
@@ -954,7 +965,7 @@ public final class SpawnCommandsGameTests {
                                         "[SpawnCommands] Loading world spawn...")),
                 "Each /spawn must say once that the world spawn is loading, got "
                         + joined.messageTexts());
-        long started = System.nanoTime();
+        final long started = System.nanoTime();
         helper.succeedWhen(
                 () -> {
                     assertStillLoading(helper, started);
@@ -972,28 +983,28 @@ public final class SpawnCommandsGameTests {
     }
 
     public static void aWorldSpawnInLavaInAnUnloadedChunkFailsOnceTheChunkLoads(
-            GameTestHelper helper) {
-        ServerLevel level = helper.getLevel();
+            final GameTestHelper helper) {
+        final ServerLevel level = helper.getLevel();
         // Closed inside the final step, which runs after this method has returned.
-        GameTestPlayer joined = GameTestPlayer.join(helper, "SpawnLavaFar");
-        ServerPlayer player = joined.player();
+        final GameTestPlayer joined = GameTestPlayer.join(helper, "SpawnLavaFar");
+        final ServerPlayer player = joined.player();
         joined.moveTo(helper, new BlockPos(5, 1, 5));
-        BlockPos here = helper.absolutePos(new BlockPos(5, 1, 5));
-        BlockPos lava =
+        final BlockPos here = helper.absolutePos(new BlockPos(5, 1, 5));
+        final BlockPos lava =
                 new BlockPos(
                         here.getX() + 100_000,
                         level.getHeight(Heightmap.Types.MOTION_BLOCKING, here.getX(), here.getZ()),
                         here.getZ() + 96_000);
-        int chunkX = SectionPos.blockToSectionCoord(lava.getX());
-        int chunkZ = SectionPos.blockToSectionCoord(lava.getZ());
+        final int chunkX = SectionPos.blockToSectionCoord(lava.getX());
+        final int chunkZ = SectionPos.blockToSectionCoord(lava.getZ());
         helper.assertTrue(
                 !level.hasChunk(chunkX, chunkZ),
                 "The spawn's chunk must not be loaded before /spawn");
         // Placing the lava loads the chunk, so the steps below wait for it to unload before
         // /spawn.
         level.setBlock(lava, Blocks.LAVA.defaultBlockState(), Block.UPDATE_CLIENTS);
-        Vec3 before = player.position();
-        long started = System.nanoTime();
+        final Vec3 before = player.position();
+        final long started = System.nanoTime();
         helper.startSequence()
                 .thenWaitUntil(
                         () -> {
@@ -1033,17 +1044,18 @@ public final class SpawnCommandsGameTests {
                 .thenSucceed();
     }
 
-    private static List<String> suggestions(ServerPlayer player, String input) {
-        var dispatcher = player.level().getServer().getCommands().getDispatcher();
-        var parse = dispatcher.parse(input, player.createCommandSourceStack());
+    private static List<String> suggestions(final ServerPlayer player, final String input) {
+        final var dispatcher = player.level().getServer().getCommands().getDispatcher();
+        final var parse = dispatcher.parse(input, player.createCommandSourceStack());
         return dispatcher.getCompletionSuggestions(parse).join().getList().stream()
                 .map(Suggestion::getText)
                 .toList();
     }
 
-    private static void withWorldSpawn(GameTestHelper helper, BlockPos spawn, Runnable body) {
-        var overworld = helper.getLevel().getServer().overworld();
-        LevelData.RespawnData previous = overworld.getLevelData().getRespawnData();
+    private static void withWorldSpawn(
+            final GameTestHelper helper, final BlockPos spawn, final Runnable body) {
+        final var overworld = helper.getLevel().getServer().overworld();
+        final LevelData.RespawnData previous = overworld.getLevelData().getRespawnData();
         overworld.setRespawnData(
                 LevelData.RespawnData.of(helper.getLevel().dimension(), spawn, 0.0F, 0.0F));
         try {
@@ -1053,7 +1065,7 @@ public final class SpawnCommandsGameTests {
         }
     }
 
-    private static BlockState bed(BedPart part) {
+    private static BlockState bed(final BedPart part) {
         return Blocks.BED
                 .red()
                 .defaultBlockState()
@@ -1061,17 +1073,17 @@ public final class SpawnCommandsGameTests {
                 .setValue(BedBlock.PART, part);
     }
 
-    private static CommandSourceStack withServerPermissions(ServerPlayer player) {
+    private static CommandSourceStack withServerPermissions(final ServerPlayer player) {
         return player.createCommandSourceStack()
                 .withPermission(
                         player.level().getServer().createCommandSourceStack().permissions());
     }
 
-    private static int execute(ServerPlayer player, String command) {
+    private static int execute(final ServerPlayer player, final String command) {
         return execute(player.createCommandSourceStack(), command);
     }
 
-    private static int execute(CommandSourceStack source, String command) {
+    private static int execute(final CommandSourceStack source, final String command) {
         try {
             return source.getServer().getCommands().getDispatcher().execute(command, source);
         } catch (CommandSyntaxException exception) {
@@ -1080,16 +1092,21 @@ public final class SpawnCommandsGameTests {
     }
 
     private static void assertMessage(
-            GameTestHelper helper, GameTestPlayer player, String text, int bodyColor) {
-        List<Component> messages = player.messages();
+            final GameTestHelper helper,
+            final GameTestPlayer player,
+            final String text,
+            final int bodyColor) {
+        final List<Component> messages = player.messages();
         helper.assertTrue(
                 messages.size() == 1 && messages.getFirst().getString().equals(text),
                 "Expected only \"" + text + "\", got " + player.messageTexts());
-        List<Integer> colors = new ArrayList<>();
+        final List<Integer> colors = new ArrayList<>();
         messages.getFirst()
                 .visit(
                         (style, segment) -> {
-                            if (!segment.isEmpty()) colors.add(style.getColor().getValue());
+                            if (!segment.isEmpty()) {
+                                colors.add(style.getColor().getValue());
+                            }
                             return Optional.empty();
                         },
                         Style.EMPTY);
@@ -1099,11 +1116,11 @@ public final class SpawnCommandsGameTests {
     }
 
     private static void assertAlwaysLandsOn(
-            GameTestHelper helper,
-            ServerPlayer player,
-            ServerPlayer spawnOwner,
-            Vec3 expected,
-            String command) {
+            final GameTestHelper helper,
+            final ServerPlayer player,
+            final ServerPlayer spawnOwner,
+            final Vec3 expected,
+            final String command) {
         for (int attempt = 0; attempt < TELEPORTS; attempt++) {
             player.teleportTo(expected.x() + 20.0D, expected.y(), expected.z() + 20.0D);
             helper.assertTrue(
@@ -1115,9 +1132,9 @@ public final class SpawnCommandsGameTests {
         }
     }
 
-    private static void withRespawnRadius(GameTestHelper helper, Runnable body) {
-        MinecraftServer server = helper.getLevel().getServer();
-        int previous = server.getGameRules().get(GameRules.RESPAWN_RADIUS);
+    private static void withRespawnRadius(final GameTestHelper helper, final Runnable body) {
+        final MinecraftServer server = helper.getLevel().getServer();
+        final int previous = server.getGameRules().get(GameRules.RESPAWN_RADIUS);
         server.getGameRules().set(GameRules.RESPAWN_RADIUS, RESPAWN_RADIUS, server);
         try {
             body.run();

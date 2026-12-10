@@ -13,7 +13,7 @@ public final class SpawnCommandsNeoForgeGameTestRegistration {
     private SpawnCommandsNeoForgeGameTestRegistration() {}
 
     @SubscribeEvent
-    public static void registerTestFunctions(RegisterEvent event) {
+    public static void registerTestFunctions(final RegisterEvent event) {
         register(
                 event,
                 "all_spawn_commands_are_registered",
@@ -128,9 +128,10 @@ public final class SpawnCommandsNeoForgeGameTestRegistration {
     }
 
     private static void register(
-            RegisterEvent event,
-            String id,
-            java.util.function.Consumer<net.minecraft.gametest.framework.GameTestHelper> test) {
+            final RegisterEvent event,
+            final String id,
+            final java.util.function.Consumer<net.minecraft.gametest.framework.GameTestHelper>
+                    test) {
         event.register(BuiltInRegistries.TEST_FUNCTION.key(), SpawnCommands.of(id), () -> test);
     }
 }

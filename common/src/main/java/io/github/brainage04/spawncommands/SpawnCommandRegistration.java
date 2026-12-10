@@ -24,7 +24,7 @@ import net.minecraft.server.players.UserNameToIdResolver;
 public final class SpawnCommandRegistration {
     private SpawnCommandRegistration() {}
 
-    public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
+    public static void register(final CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(
                 literal("spawn").executes(SpawnCommandRegistration::teleportToWorldSpawn));
         dispatcher.register(
@@ -62,24 +62,30 @@ public final class SpawnCommandRegistration {
                 .register(dispatcher);
     }
 
-    private static int teleportToWorldSpawn(CommandContext<CommandSourceStack> context) {
-        ServerPlayer player = SpawnCommands.FEEDBACK.requirePlayer(context.getSource());
-        if (player == null) return 0;
+    private static int teleportToWorldSpawn(final CommandContext<CommandSourceStack> context) {
+        final ServerPlayer player = SpawnCommands.FEEDBACK.requirePlayer(context.getSource());
+        if (player == null) {
+            return 0;
+        }
         return SpawnTeleportService.teleportToWorldSpawn(player);
     }
 
-    private static int teleportToOwnSpawn(CommandContext<CommandSourceStack> context) {
-        ServerPlayer player = SpawnCommands.FEEDBACK.requirePlayer(context.getSource());
-        if (player == null) return 0;
+    private static int teleportToOwnSpawn(final CommandContext<CommandSourceStack> context) {
+        final ServerPlayer player = SpawnCommands.FEEDBACK.requirePlayer(context.getSource());
+        if (player == null) {
+            return 0;
+        }
         return SpawnTeleportService.teleportToPersonalSpawn(player, player);
     }
 
-    private static int teleportToSharedSpawn(CommandContext<CommandSourceStack> context)
+    private static int teleportToSharedSpawn(final CommandContext<CommandSourceStack> context)
             throws CommandSyntaxException {
-        CommandSourceStack source = context.getSource();
-        ServerPlayer guest = SpawnCommands.FEEDBACK.requirePlayer(source);
-        if (guest == null) return 0;
-        ServerPlayer owner = EntityArgument.getPlayer(context, "player");
+        final CommandSourceStack source = context.getSource();
+        final ServerPlayer guest = SpawnCommands.FEEDBACK.requirePlayer(source);
+        if (guest == null) {
+            return 0;
+        }
+        final ServerPlayer owner = EntityArgument.getPlayer(context, "player");
         if (!SpawnAccessData.get(source.getServer()).allows(owner.getUUID(), guest.getUUID())) {
             return SpawnCommands.FEEDBACK.failure(
                     source, "%s has not shared their spawn with you.", owner.getScoreboardName());
@@ -87,13 +93,16 @@ public final class SpawnCommandRegistration {
         return SpawnTeleportService.teleportToPersonalSpawn(guest, owner);
     }
 
-    private static int changeAccess(CommandContext<CommandSourceStack> context, boolean grant)
+    private static int changeAccess(
+            final CommandContext<CommandSourceStack> context, final boolean grant)
             throws CommandSyntaxException {
-        CommandSourceStack source = context.getSource();
-        ServerPlayer owner = SpawnCommands.FEEDBACK.requirePlayer(source);
-        if (owner == null) return 0;
-        SpawnAccessData access = SpawnAccessData.get(source.getServer());
-        Collection<UUID> playerIds =
+        final CommandSourceStack source = context.getSource();
+        final ServerPlayer owner = SpawnCommands.FEEDBACK.requirePlayer(source);
+        if (owner == null) {
+            return 0;
+        }
+        final SpawnAccessData access = SpawnAccessData.get(source.getServer());
+        final Collection<UUID> playerIds =
                 grant
                         ? EntityArgument.getPlayers(context, "players").stream()
                                 .map(ServerPlayer::getUUID)
@@ -101,11 +110,11 @@ public final class SpawnCommandRegistration {
                         : players(context, "players", access.guests(owner.getUUID())).stream()
                                 .map(NameAndId::id)
                                 .toList();
-        int changed =
+        final int changed =
                 grant
                         ? access.grant(owner.getUUID(), playerIds)
                         : access.revoke(owner.getUUID(), playerIds);
-        String message =
+        final String message =
                 grant
                         ? "Shared your spawn with %d player(s)."
                         : "Revoked spawn access for %d player(s).";
@@ -120,10 +129,13 @@ public final class SpawnCommandRegistration {
     // A completion request from a source that is not a player gets no suggestions and no message:
     // requirePlayer would answer a Tab press with chat.
     private static CompletableFuture<Suggestions> suggestGuests(
-            CommandContext<CommandSourceStack> context, SuggestionsBuilder builder) {
-        ServerPlayer owner = context.getSource().getPlayer();
-        if (owner == null) return Suggestions.empty();
-        UserNameToIdResolver names = context.getSource().getServer().services().nameToIdCache();
+            final CommandContext<CommandSourceStack> context, final SuggestionsBuilder builder) {
+        final ServerPlayer owner = context.getSource().getPlayer();
+        if (owner == null) {
+            return Suggestions.empty();
+        }
+        final UserNameToIdResolver names =
+                context.getSource().getServer().services().nameToIdCache();
         return SharedSuggestionProvider.suggest(
                 SpawnAccessData.get(context.getSource().getServer())
                         .guests(owner.getUUID())
@@ -139,11 +151,11 @@ public final class SpawnCommandRegistration {
      * {@code candidates} whose cached name is the name typed.
      */
     private static Collection<NameAndId> players(
-            CommandContext<CommandSourceStack> context,
-            String argument,
-            Collection<UUID> candidates)
+            final CommandContext<CommandSourceStack> context,
+            final String argument,
+            final Collection<UUID> candidates)
             throws CommandSyntaxException {
-        GameProfileArgument.Result result =
+        final GameProfileArgument.Result result =
                 context.getArgument(argument, GameProfileArgument.Result.class);
         if (result instanceof GameProfileArgument.SelectorResult) {
             return result.getNames(context.getSource());
@@ -153,8 +165,9 @@ public final class SpawnCommandRegistration {
         // usercache.json (GameProfileArgument.java:63-66, CachedUserNameToIdResolver.java:63-69,
         // 118-120). The lookup by UUID only reads the cache
         // (CachedUserNameToIdResolver.java:135-143).
-        String typed = typedArgument(context, argument);
-        UserNameToIdResolver names = context.getSource().getServer().services().nameToIdCache();
+        final String typed = typedArgument(context, argument);
+        final UserNameToIdResolver names =
+                context.getSource().getServer().services().nameToIdCache();
         return candidates.stream()
                 .flatMap(candidate -> names.get(candidate).stream())
                 .filter(player -> player.name().equalsIgnoreCase(typed))
@@ -162,7 +175,7 @@ public final class SpawnCommandRegistration {
     }
 
     private static String typedArgument(
-            CommandContext<CommandSourceStack> context, String argument) {
+            final CommandContext<CommandSourceStack> context, final String argument) {
         for (ParsedCommandNode<CommandSourceStack> node : context.getNodes()) {
             if (node.getNode().getName().equals(argument)) {
                 return node.getRange().get(context.getInput());

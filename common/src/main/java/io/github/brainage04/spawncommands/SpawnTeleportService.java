@@ -38,15 +38,15 @@ public final class SpawnTeleportService {
 
     private SpawnTeleportService() {}
 
-    public static int teleportToWorldSpawn(ServerPlayer player) {
-        MinecraftServer server = player.level().getServer();
-        LevelData.RespawnData spawn = server.overworld().getLevelData().getRespawnData();
-        ServerLevel level = server.getLevel(spawn.dimension());
+    public static int teleportToWorldSpawn(final ServerPlayer player) {
+        final MinecraftServer server = player.level().getServer();
+        final LevelData.RespawnData spawn = server.overworld().getLevelData().getRespawnData();
+        final ServerLevel level = server.getLevel(spawn.dimension());
         if (level == null) {
             SpawnCommands.FEEDBACK.error(player, "The world spawn dimension is unavailable.");
             return 0;
         }
-        Vec3 destination = Vec3.atBottomCenterOf(spawn.pos());
+        final Vec3 destination = Vec3.atBottomCenterOf(spawn.pos());
         if (chunksToLoad(level, player, destination).isEmpty()) {
             return arriveAtWorldSpawn(player, level, spawn);
         }
@@ -72,13 +72,13 @@ public final class SpawnTeleportService {
      * for the GameTests.
      */
     static void loadThenArrive(
-            ServerLevel level,
-            ServerPlayer player,
-            Vec3 destination,
-            String label,
-            int attempt,
-            Runnable arrive) {
-        List<ChunkPos> chunks = chunksUnder(player, destination);
+            final ServerLevel level,
+            final ServerPlayer player,
+            final Vec3 destination,
+            final String label,
+            final int attempt,
+            final Runnable arrive) {
+        final List<ChunkPos> chunks = chunksUnder(player, destination);
         load(level, chunks)
                 .whenCompleteAsync(
                         (ignored, failure) -> {
@@ -135,8 +135,8 @@ public final class SpawnTeleportService {
     }
 
     private static int arriveAtWorldSpawn(
-            ServerPlayer player, ServerLevel level, LevelData.RespawnData spawn) {
-        Vec3 destination = onTopOf(level, spawn.pos());
+            final ServerPlayer player, final ServerLevel level, final LevelData.RespawnData spawn) {
+        final Vec3 destination = onTopOf(level, spawn.pos());
         if (!fits(level, player, destination)) {
             SpawnCommands.FEEDBACK.error(
                     player, "Could not teleport to world spawn because it is obstructed.");
@@ -153,8 +153,8 @@ public final class SpawnTeleportService {
      * no floor (an empty block over air or a bottom slab, BlockGetter.java:101-102) the player
      * lands on the block's bottom.
      */
-    private static Vec3 onTopOf(ServerLevel level, BlockPos pos) {
-        double floor = level.getBlockFloorHeight(pos);
+    private static Vec3 onTopOf(final ServerLevel level, final BlockPos pos) {
+        final double floor = level.getBlockFloorHeight(pos);
         return Vec3.upFromBottomCenterOf(pos, Double.isInfinite(floor) ? 0.0D : floor);
     }
 
@@ -164,9 +164,9 @@ public final class SpawnTeleportService {
      * spawn uses before its height search (TeleportTransition.findAdjustedSharedSpawnPos,
      * TeleportTransition.java:93-95).
      */
-    private static List<ChunkPos> chunksUnder(ServerPlayer player, Vec3 destination) {
-        AABB standing = player.getLocalBoundsForPose(Pose.STANDING).move(destination);
-        List<ChunkPos> chunks = new ArrayList<>();
+    private static List<ChunkPos> chunksUnder(final ServerPlayer player, final Vec3 destination) {
+        final AABB standing = player.getLocalBoundsForPose(Pose.STANDING).move(destination);
+        final List<ChunkPos> chunks = new ArrayList<>();
         for (int x = SectionPos.posToSectionCoord(standing.minX);
                 x <= SectionPos.posToSectionCoord(standing.maxX);
                 x++) {
@@ -181,8 +181,8 @@ public final class SpawnTeleportService {
 
     /** The chunks under the standing box at {@code destination} that are not full. */
     private static List<ChunkPos> chunksToLoad(
-            ServerLevel level, ServerPlayer player, Vec3 destination) {
-        List<ChunkPos> unloaded = new ArrayList<>();
+            final ServerLevel level, final ServerPlayer player, final Vec3 destination) {
+        final List<ChunkPos> unloaded = new ArrayList<>();
         for (ChunkPos chunk : chunksUnder(player, destination)) {
             // Not hasChunk: it is already true while another teleport's ticket is still loading the
             // chunk (ServerChunkCache.java:257-262), and reading a block there waits for the load
@@ -204,11 +204,12 @@ public final class SpawnTeleportService {
      * saving then loses it (TicketStorage.java:291-300) long before a cold chunk has generated,
      * which leaves the future pending forever. {@link #release} gives the ticket back.
      */
-    static CompletableFuture<?> load(ServerLevel level, List<ChunkPos> chunks) {
-        Map<ChunkPos, Integer> held = TICKETS.computeIfAbsent(level, ignored -> new HashMap<>());
-        CompletableFuture<?>[] loads = new CompletableFuture<?>[chunks.size()];
+    static CompletableFuture<?> load(final ServerLevel level, final List<ChunkPos> chunks) {
+        final Map<ChunkPos, Integer> held =
+                TICKETS.computeIfAbsent(level, ignored -> new HashMap<>());
+        final CompletableFuture<?>[] loads = new CompletableFuture<?>[chunks.size()];
         for (int i = 0; i < loads.length; i++) {
-            ChunkPos pos = chunks.get(i);
+            final ChunkPos pos = chunks.get(i);
             held.merge(pos, 1, Integer::sum);
             loads[i] =
                     level.getChunkSource()
@@ -221,13 +222,13 @@ public final class SpawnTeleportService {
      * Gives back the tickets {@link #load} took, so they do not keep the chunks loaded, once no
      * other pending teleport still needs them. A chunk this class holds no count for is left alone.
      */
-    static void release(ServerLevel level, List<ChunkPos> chunks) {
-        Map<ChunkPos, Integer> held = TICKETS.get(level);
+    static void release(final ServerLevel level, final List<ChunkPos> chunks) {
+        final Map<ChunkPos, Integer> held = TICKETS.get(level);
         if (held == null) {
             return;
         }
         for (ChunkPos pos : chunks) {
-            Integer count = held.get(pos);
+            final Integer count = held.get(pos);
             if (count == null) {
                 continue;
             }
@@ -246,7 +247,8 @@ public final class SpawnTeleportService {
      * world border in any of the player's dismount poses (Player.getDismountPoses), judged at the
      * destination height. Liquids do not count, as in that check.
      */
-    private static boolean fits(ServerLevel level, ServerPlayer player, Vec3 destination) {
+    private static boolean fits(
+            final ServerLevel level, final ServerPlayer player, final Vec3 destination) {
         // Only called once every chunk under the box is loaded: block collisions treat a chunk that
         // is not loaded as empty (BlockCollisions.java:86-87, Level.getChunkForCollisions).
         // canDismountTo uses the player's own collision context, which shapes scaffolding and
@@ -254,7 +256,7 @@ public final class SpawnTeleportService {
         // PowderSnowBlock.java:116-131). A dismount happens at about that height and a teleport
         // does not, so this context judges them at the destination height. It has no entity, so
         // powder snow never collides, whatever boots the player wears.
-        CollisionContext atDestination = CollisionContext.positionContext(destination.y());
+        final CollisionContext atDestination = CollisionContext.positionContext(destination.y());
         return player.getDismountPoses().stream()
                 .map(pose -> player.getLocalBoundsForPose(pose).move(destination))
                 .anyMatch(
@@ -263,7 +265,8 @@ public final class SpawnTeleportService {
                                         && level.getWorldBorder().isWithinBounds(box));
     }
 
-    private static boolean noBlockCollision(ServerLevel level, CollisionContext context, AABB box) {
+    private static boolean noBlockCollision(
+            final ServerLevel level, final CollisionContext context, final AABB box) {
         for (VoxelShape collision : level.getBlockCollisionsFromContext(context, box)) {
             if (!collision.isEmpty()) {
                 return false;
@@ -272,8 +275,9 @@ public final class SpawnTeleportService {
         return true;
     }
 
-    public static int teleportToPersonalSpawn(ServerPlayer player, ServerPlayer spawnOwner) {
-        ServerPlayer.RespawnConfig config = spawnOwner.getRespawnConfig();
+    public static int teleportToPersonalSpawn(
+            final ServerPlayer player, final ServerPlayer spawnOwner) {
+        final ServerPlayer.RespawnConfig config = spawnOwner.getRespawnConfig();
         if (config == null) {
             if (spawnOwner == player) {
                 SpawnCommands.FEEDBACK.error(player, "You do not have a personal spawn point.");
@@ -293,7 +297,7 @@ public final class SpawnTeleportService {
         // Resolve like a vanilla respawn (bed/anchor stand-up position, exact forced position)
         // without using an anchor charge. The world-spawn spread driven by the respawn radius
         // gamerule never applies here.
-        TeleportTransition respawn =
+        final TeleportTransition respawn =
                 spawnOwner.findRespawnPositionAndUseSpawnBlock(
                         false, TeleportTransition.DO_NOTHING);
         if (respawn.missingRespawnBlock()) {
@@ -308,7 +312,7 @@ public final class SpawnTeleportService {
             }
             return 0;
         }
-        String label =
+        final String label =
                 spawnOwner == player
                         ? "your personal spawn"
                         : spawnOwner.getScoreboardName() + "'s spawn";
@@ -322,23 +326,23 @@ public final class SpawnTeleportService {
     }
 
     private static int teleport(
-            ServerPlayer player,
-            ServerLevel level,
-            Vec3 destination,
-            float yaw,
-            float pitch,
-            String label) {
-        Deadly deadly = deadlyAt(level, destination);
-        if (deadly != Deadly.NONE) {
+            final ServerPlayer player,
+            final ServerLevel level,
+            final Vec3 destination,
+            final float yaw,
+            final float pitch,
+            final String label) {
+        final EnumDeadly deadly = deadlyAt(level, destination);
+        if (deadly != EnumDeadly.NONE) {
             SpawnCommands.FEEDBACK.error(
                     player,
-                    deadly == Deadly.LAVA
+                    deadly == EnumDeadly.LAVA
                             ? "Could not teleport to %s because it is in lava."
                             : "Could not teleport to %s because it is over the void.",
                     label);
             return 0;
         }
-        boolean teleported =
+        final boolean teleported =
                 player.teleportTo(
                         level,
                         destination.x(),
@@ -366,19 +370,21 @@ public final class SpawnTeleportService {
      * damage names (FluidTags.LAVA, Entity.java:1772-1774); water is survivable, so a spawn in it
      * is still usable.
      */
-    private static Deadly deadlyAt(ServerLevel level, Vec3 destination) {
-        BlockPos feet = BlockPos.containing(destination);
-        BlockPos.MutableBlockPos pos = feet.mutable();
+    private static EnumDeadly deadlyAt(final ServerLevel level, final Vec3 destination) {
+        final BlockPos feet = BlockPos.containing(destination);
+        final BlockPos.MutableBlockPos pos = feet.mutable();
         for (int y = feet.getY(); y >= level.getMinY(); y--) {
             pos.setY(y);
-            BlockState state = level.getBlockState(pos);
-            if (state.isAir()) continue;
-            return state.getFluidState().is(FluidTags.LAVA) ? Deadly.LAVA : Deadly.NONE;
+            final BlockState state = level.getBlockState(pos);
+            if (state.isAir()) {
+                continue;
+            }
+            return state.getFluidState().is(FluidTags.LAVA) ? EnumDeadly.LAVA : EnumDeadly.NONE;
         }
-        return Deadly.VOID;
+        return EnumDeadly.VOID;
     }
 
-    private enum Deadly {
+    private enum EnumDeadly {
         NONE,
         LAVA,
         VOID

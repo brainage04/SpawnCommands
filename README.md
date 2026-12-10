@@ -1,47 +1,40 @@
 # SpawnCommands
 
-SpawnCommands adds server-side commands for world, personal, and explicitly shared spawn points on Fabric and NeoForge for Minecraft 26.3.
-
-Personal spawn points continue to use vanilla beds, respawn anchors, dimensions, yaw, and pitch. The mod does not create a second spawn system. `/myspawn` and `/spawnof` land where a vanilla respawn would: the stand-up position beside a bed or respawn anchor, or exactly on a `/spawnpoint` position. The `respawn_radius` gamerule's random spread belongs to the world spawn and never moves a personal spawn. Teleporting does not use a respawn anchor charge. If the bed or anchor is gone or obstructed, the command fails instead of falling back to the world spawn.
+SpawnCommands is a server-side Fabric and NeoForge mod for Minecraft 26.3 that adds commands for world, personal and explicitly shared spawn points.
 
 ## Features
 
-- World and personal spawn commands.
-- Spawn sharing is persistent and owner-scoped. Granting access to one player's spawn never grants access to another player's spawn.
+- **World and personal spawn commands**: teleport to the world spawn or your own spawn
+- **Vanilla personal spawns**: personal spawn points use vanilla beds, respawn anchors, dimensions, yaw and pitch, with no second spawn system
+- **Vanilla landings**: `/myspawn` and `/spawnof` land where a vanilla respawn would, at the stand-up position beside a bed or respawn anchor or exactly on a `/spawnpoint` position, and the `respawn_radius` gamerule's random spread never moves a personal spawn
+- **No anchor charge**: teleporting does not use a respawn anchor charge, and if the bed or anchor is gone or obstructed the command fails instead of falling back to the world spawn
+- **Persistent sharing**: spawn sharing is owner-scoped, so granting access to one player's spawn never grants access to another player's spawn
+- **Safe teleports**: `/spawn`, `/myspawn` and `/spawnof` refuse a destination in lava or over the void and leave you where you are with a message
+- **Unloaded chunks**: a spawn in a chunk nobody has loaded still works, you are told it is loading and arrive a moment later
+- **Messages**: [BrainageLib](https://github.com/brainage04/BrainageLib#commands)'s style, a grey `[SpawnCommands]` prefix with a green body for success and a red body for errors, and a UI click sound on every command
+- **BrainageLib integration**: listed in [BrainageLib's `/servermods` help](https://github.com/brainage04/BrainageLib#commands) and the first-join notice, and a command only a player can use gets its "This command can only be used by players!" message from the console
 
-## Getting started
+## Requirements
 
-- Fabric Loader 0.19.5 or newer with Fabric API, or NeoForge 26.3.0.99 or newer.
-- BrainageLib 2.0.0 or newer, below 3.0.0, for the matching loader.
-- Install exactly one matching JAR on the server: the Fabric JAR with Fabric API, or the NeoForge JAR with NeoForge.
+- Minecraft 26.3
+- Java 25+
+- Fabric Loader 0.19.5+ w/ [Fabric API](https://modrinth.com/mod/fabric-api) or NeoForge 26.3.0.99+
+- [BrainageLib](https://github.com/brainage04/BrainageLib) 2.0.0+ and below 3.0.0 ([download the latest release](https://github.com/brainage04/BrainageLib/releases/latest))
 
 ## Commands
 
-- `/spawn` – teleports you to the world's configured spawn dimension, position and rotation. You land on top of the floor in the spawn block: farmland, a slab, a floor built over the spawn, or the top of a fence or wall just below it. If there is no room for you there, even to crawl, the command fails and you stay where you are. A spawn in a chunk that nobody has loaded still works: its chunk is loaded in the background first, which vanilla's own spawn search does too, and the check and the teleport follow once it is there. You are told that the spawn is loading, and you arrive a moment later.
-- `/myspawn` – teleports you to your vanilla personal respawn point.
-- `/spawnof <player>` – teleports you to an online player's personal spawn if they shared access with you.
-- `/spawnshare <players>` – grants the selected online players access to your personal spawn.
-- `/spawnshare revoke <players>` – revokes that access, also from players who are offline. It suggests the players who have access.
-- `/spawncommands` or `/spawncommands help` – lists these commands.
-- `/spawn`, `/myspawn` and `/spawnof` refuse a destination in lava or over the void, where no block lies below it down to the minimum build height, and leave you where you are with a message.
+- `/spawn` - teleports you to the world's configured spawn dimension, position and rotation, on top of the floor in the spawn block (farmland, a slab, a floor built over the spawn, or the top of a fence or wall just below it). If there is no room for you there, even to crawl, the command fails and you stay where you are
+- `/myspawn` - teleports you to your vanilla personal respawn point
+- `/spawnof <player>` - teleports you to an online player's personal spawn if they shared access with you
+- `/spawnshare <players>` - grants the selected online players access to your personal spawn
+- `/spawnshare revoke <players>` - revokes that access, also from players who are offline, and suggests the players who have access
+- `/spawncommands`, `/spawncommands help` - lists these commands
 
-Messages use BrainageLib's style: a grey `[SpawnCommands]` prefix with a green body for success and a red body for errors. SpawnCommands is listed in BrainageLib's `/servermods` help and first-join notice. Every command answers the player with a UI click sound, and a command only a player can use, run from the console, gets BrainageLib's shared "This command can only be used by players!" message.
-
-## Known limits
-
-- `/spawnshare revoke` looks a typed name up only in the server's name cache (`usercache.json`), never through Mojang. The cache holds the players the server has seen recently and saves at most 1000 of them, so a guest who has dropped out of it cannot be named until they join again. Operators can still pick online players with selectors such as `@p`.
-- When two cached guests have the same name (one was renamed and another took the name), `/spawnshare revoke` with that name revokes both.
-
-## Configuration
-
-No configuration yet.
-
-## Compatibility
-
-Vanilla clients can join without installing the mod.
+`/spawnshare revoke` looks a typed name up only in the server's name cache (`usercache.json`), never through Mojang. The cache holds the players the server has seen recently and saves at most 1000 of them, so a guest who has dropped out of it cannot be named until they join again. Operators can still pick online players with selectors such as `@p`. When two cached guests have the same name, `/spawnshare revoke` with that name revokes both.
 
 ## Documentation
 
-- [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) – build and GameTest commands.
-- [docs/RELEASE.md](docs/RELEASE.md) – release automation.
-- [docs/MODRINTH.md](docs/MODRINTH.md) – optional Modrinth publishing.
+- [Building and GameTests](https://github.com/brainage04/MinecraftModConventions/blob/main/docs/GRADLE_RUN_TASKS.md)
+- [Releases](https://github.com/brainage04/MinecraftModConventions/blob/main/docs/RELEASE.md)
+- [Modrinth publishing](https://github.com/brainage04/MinecraftModConventions/blob/main/docs/MODRINTH.md)
+- [CurseForge publishing](https://github.com/brainage04/MinecraftModConventions/blob/main/docs/CURSEFORGE.md)

@@ -12,7 +12,7 @@ import net.minecraft.world.level.storage.LevelData;
 @SuppressWarnings("UnstableApiUsage")
 public final class SpawnCommandsClientGameTest implements FabricClientGameTest {
     @Override
-    public void runTest(ClientGameTestContext context) {
+    public void runTest(final ClientGameTestContext context) {
         ClientGameTestServers.withDedicatedServer(
                 context,
                 ClientGameTestServers.flatServerProperties(),
@@ -28,15 +28,16 @@ public final class SpawnCommandsClientGameTest implements FabricClientGameTest {
                         context.waitTicks(20);
                         server.runOnServer(
                                 minecraftServer -> {
-                                    BlockPos expected =
+                                    final BlockPos expected =
                                             minecraftServer
                                                     .overworld()
                                                     .getLevelData()
                                                     .getRespawnData()
                                                     .pos();
-                                    if (!player(minecraftServer).blockPosition().equals(expected))
+                                    if (!player(minecraftServer).blockPosition().equals(expected)) {
                                         throw new AssertionError(
                                                 "/spawn did not reach the world spawn.");
+                                    }
                                 });
                         SpawnCommandsShowcase.worldSpawn(context);
 
@@ -53,7 +54,7 @@ public final class SpawnCommandsClientGameTest implements FabricClientGameTest {
 
                         server.runOnServer(
                                 minecraftServer -> {
-                                    ServerPlayer player = player(minecraftServer);
+                                    final ServerPlayer player = player(minecraftServer);
                                     player.teleportTo(
                                             player.getX() + 10.0D, player.getY(), player.getZ());
                                 });
@@ -77,9 +78,9 @@ public final class SpawnCommandsClientGameTest implements FabricClientGameTest {
                 });
     }
 
-    private static void setPersonalSpawn(MinecraftServer minecraftServer) {
-        ServerPlayer player = player(minecraftServer);
-        BlockPos personalSpawn = player.blockPosition().offset(4, 0, 0);
+    private static void setPersonalSpawn(final MinecraftServer minecraftServer) {
+        final ServerPlayer player = player(minecraftServer);
+        final BlockPos personalSpawn = player.blockPosition().offset(4, 0, 0);
         player.setRespawnPosition(
                 new ServerPlayer.RespawnConfig(
                         LevelData.RespawnData.of(
@@ -88,11 +89,11 @@ public final class SpawnCommandsClientGameTest implements FabricClientGameTest {
                 false);
     }
 
-    private static boolean isOnPersonalSpawn(ServerPlayer player) {
+    private static boolean isOnPersonalSpawn(final ServerPlayer player) {
         return player.blockPosition().equals(player.getRespawnConfig().respawnData().pos());
     }
 
-    private static ServerPlayer player(MinecraftServer minecraftServer) {
+    private static ServerPlayer player(final MinecraftServer minecraftServer) {
         return minecraftServer.getPlayerList().getPlayers().getFirst();
     }
 }

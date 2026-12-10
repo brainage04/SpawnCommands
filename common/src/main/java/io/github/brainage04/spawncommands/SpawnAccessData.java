@@ -38,45 +38,53 @@ public final class SpawnAccessData extends SavedData {
 
     public SpawnAccessData() {}
 
-    private SpawnAccessData(Map<UUID, List<UUID>> shares) {
+    private SpawnAccessData(final Map<UUID, List<UUID>> shares) {
         shares.forEach((owner, guests) -> this.shares.put(owner, new HashSet<>(guests)));
     }
 
-    public static SpawnAccessData get(MinecraftServer server) {
+    public static SpawnAccessData get(final MinecraftServer server) {
         return server.overworld().getDataStorage().computeIfAbsent(TYPE);
     }
 
-    public boolean allows(UUID owner, UUID guest) {
-        return owner.equals(guest) || shares.getOrDefault(owner, Set.of()).contains(guest);
+    public boolean allows(final UUID owner, final UUID guest) {
+        return owner.equals(guest) || this.shares.getOrDefault(owner, Set.of()).contains(guest);
     }
 
-    public List<UUID> guests(UUID owner) {
-        return List.copyOf(shares.getOrDefault(owner, Set.of()));
+    public List<UUID> guests(final UUID owner) {
+        return List.copyOf(this.shares.getOrDefault(owner, Set.of()));
     }
 
-    public int grant(UUID owner, Collection<UUID> guests) {
-        Set<UUID> allowed = shares.computeIfAbsent(owner, ignored -> new HashSet<>());
-        int before = allowed.size();
+    public int grant(final UUID owner, final Collection<UUID> guests) {
+        final Set<UUID> allowed = this.shares.computeIfAbsent(owner, ignored -> new HashSet<>());
+        final int before = allowed.size();
         guests.stream().filter(guest -> !owner.equals(guest)).forEach(allowed::add);
-        int changed = allowed.size() - before;
-        if (changed > 0) setDirty();
+        final int changed = allowed.size() - before;
+        if (changed > 0) {
+            this.setDirty();
+        }
         return changed;
     }
 
-    public int revoke(UUID owner, Collection<UUID> guests) {
-        Set<UUID> allowed = shares.get(owner);
-        if (allowed == null) return 0;
-        int before = allowed.size();
+    public int revoke(final UUID owner, final Collection<UUID> guests) {
+        final Set<UUID> allowed = this.shares.get(owner);
+        if (allowed == null) {
+            return 0;
+        }
+        final int before = allowed.size();
         allowed.removeAll(guests);
-        int changed = before - allowed.size();
-        if (allowed.isEmpty()) shares.remove(owner);
-        if (changed > 0) setDirty();
+        final int changed = before - allowed.size();
+        if (allowed.isEmpty()) {
+            this.shares.remove(owner);
+        }
+        if (changed > 0) {
+            this.setDirty();
+        }
         return changed;
     }
 
     private Map<UUID, List<UUID>> snapshot() {
-        Map<UUID, List<UUID>> copy = new HashMap<>();
-        shares.forEach((owner, guests) -> copy.put(owner, List.copyOf(guests)));
+        final Map<UUID, List<UUID>> copy = new HashMap<>();
+        this.shares.forEach((owner, guests) -> copy.put(owner, List.copyOf(guests)));
         return Map.copyOf(copy);
     }
 }
