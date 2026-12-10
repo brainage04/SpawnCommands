@@ -10,8 +10,8 @@ SpawnCommands is a server-side Fabric and NeoForge mod for Minecraft 26.3 that a
 - **No anchor charge**: teleporting does not use a respawn anchor charge, and if the bed or anchor is gone or obstructed the command fails instead of falling back to the world spawn
 - **Persistent sharing**: spawn sharing is owner-scoped, so granting access to one player's spawn never grants access to another player's spawn
 - **Safe teleports**: `/spawn`, `/myspawn` and `/spawnof` refuse a destination in lava or over the void and leave you where you are with a message
-- **Unloaded chunks**: a spawn in a chunk nobody has loaded still works, you are told it is loading and arrive a moment later
-- **Messages**: [BrainageLib](https://github.com/brainage04/BrainageLib#commands)'s style, a grey `[SpawnCommands]` prefix with a green body for success and a red body for errors, and a UI click sound on every command
+- **Unloaded chunks**: a world spawn in a chunk nobody has loaded still works with `/spawn`, you are told it is loading and arrive a moment later
+- **Messages**: [BrainageLib](https://github.com/brainage04/BrainageLib#commands)'s style, a grey `[SpawnCommands]` prefix with a green body for success and a red body for errors, and a UI click sound on the teleport and sharing commands
 - **BrainageLib integration**: listed in [BrainageLib's `/servermods` help](https://github.com/brainage04/BrainageLib#commands) and the first-join notice, and a command only a player can use gets its "This command can only be used by players!" message from the console
 
 ## Requirements
@@ -38,3 +38,4 @@ SpawnCommands is a server-side Fabric and NeoForge mod for Minecraft 26.3 that a
 - [Releases](https://github.com/brainage04/MinecraftModConventions/blob/main/docs/RELEASE.md)
 - [Modrinth publishing](https://github.com/brainage04/MinecraftModConventions/blob/main/docs/MODRINTH.md)
 - [CurseForge publishing](https://github.com/brainage04/MinecraftModConventions/blob/main/docs/CURSEFORGE.md)
+- [Development](docs/DEVELOPMENT.md) - BrainageLib setup for local builds and GameTests
