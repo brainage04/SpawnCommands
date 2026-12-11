@@ -1,7 +1,12 @@
 {
+  "slug": "spawn-commands",
   "categories": [
     "utility"
   ],
   "additional_categories": [],
-  "dependency_overrides": {}
+  "dependency_overrides": {
+    "brainagelib": {
+      "project_slug": "brainage-lib"
+    }
+  }
 }
