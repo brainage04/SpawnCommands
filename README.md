@@ -12,7 +12,7 @@ SpawnCommands is a server-side Fabric and NeoForge mod for Minecraft 26.3 that a
 - **Safe teleports**: `/spawn`, `/myspawn` and `/spawnof` refuse a destination in lava or over the void and leave you where you are with a message
 - **Unloaded chunks**: a world spawn in a chunk nobody has loaded still works with `/spawn`, you are told it is loading and arrive a moment later
 - **Messages**: [BrainageLib](https://github.com/brainage04/BrainageLib#commands)'s style, a grey `[SpawnCommands]` prefix with a green body for success and a red body for errors, and a UI click sound on the teleport and sharing commands
-- **BrainageLib integration**: listed in [BrainageLib's `/servermods` help](https://github.com/brainage04/BrainageLib#commands) and the first-join notice, and a command only a player can use gets its "This command can only be used by players!" message from the console
+- **[BrainageLib](https://github.com/brainage04/BrainageLib#commands) integration**: listed in `/servermods` help and the first-join notice, and a command only a player can use gets its "This command can only be used by players!" message from the console
 
 ## Requirements
 
