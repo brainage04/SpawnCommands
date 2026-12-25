@@ -1,0 +1,26 @@
+{
+	"schemaVersion": 1,
+	"id": "${mod_id}",
+	"version": "${mod_version}",
+	"name": "${mod_name}",
+	"description": "Adds commands to teleport to the world spawn, your own spawn and spawns shared with you",
+	"authors": ["brainage04"],
+	"contact": {
+		"homepage": "https://github.com/brainage04/SpawnCommands",
+		"sources": "https://github.com/brainage04/SpawnCommands",
+		"issues": "https://github.com/brainage04/SpawnCommands/issues"
+	},
+	"license": "MIT",
+	"icon": "assets/spawncommands/icon.png",
+	"environment": "*",
+	"entrypoints": {
+		"main": ["io.github.brainage04.spawncommands.fabric.SpawnCommandsFabric"]
+	},
+	"depends": {
+		"fabricloader": ">=0.19.5",
+		"minecraft": "~${minecraft_version}",
+		"java": ">=${java_version}",
+		"fabric-api": "*",
+		"brainagelib": ">=${brainagelib_version} <4.0.0"
+	}
+}
