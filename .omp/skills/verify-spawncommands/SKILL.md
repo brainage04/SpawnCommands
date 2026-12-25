@@ -10,7 +10,7 @@ description: Verify world and personal spawn travel, owner grants and guest revo
 Read `skill://verify-spawncommands/features/README.md`. Use a disposable checkout and one shell for both blocks. Require a ready node with room for the 12G GameTest gate in `~/agent-work/verify/repos/SpawnCommands.toml`. Repeat after any failure.
 
 ```bash
-lib=/srv/agent-ssd1/verify-siblings/brainagelib-3.2.0/BrainageLib
+lib=/srv/agent-ssd1/verify-siblings/brainagelib-3.3.0/BrainageLib
 test -x "$lib/gradlew" && test -x ./gradlew && test ! -e spawn.xml && nomad-heavy --status
 ```
 

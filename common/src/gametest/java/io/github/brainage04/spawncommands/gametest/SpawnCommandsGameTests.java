@@ -372,7 +372,7 @@ public final class SpawnCommandsGameTests {
                     execute(ownerSource, "spawnshare " + guestSelector) == 0,
                     "Repeated sharing must return 0");
             assertMessage(
-                    helper, owner, "[SpawnCommands] Shared your spawn with 0 players.", 0xFFFF55);
+                    helper, owner, "[SpawnCommands] Shared your spawn with 0 players.", 0xFFFFFF);
             owner.clearMessages();
             helper.assertTrue(
                     execute(ownerSource, "spawnshare revoke " + guestSelector) == 1,
