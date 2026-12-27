@@ -25,12 +25,12 @@ SpawnCommands is a server-side Fabric and NeoForge mod for Minecraft 26.3 that a
 
 - `/spawn` - teleports you to the world's configured spawn dimension, position and rotation, on top of the floor in the spawn block (farmland, a slab, a floor built over the spawn, or the top of a fence or wall just below it). If there is no room for you there, even to crawl, the command fails and you stay where you are
 - `/myspawn` - teleports you to your vanilla personal respawn point
-- `/spawnof <player>` - teleports you to an online player's personal spawn if they shared access with you
-- `/spawnshare <players>` - grants the selected online players access to your personal spawn
+- `/spawnof <player>` - teleports you to a shared spawn, even while its owner is offline
+- `/spawnshare <players>` - grants players access to your personal spawn, even while they are offline
 - `/spawnshare revoke <players>` - revokes that access, also from players who are offline, and suggests the players who have access
 - `/spawncommands`, `/spawncommands help` - lists these commands
 
-`/spawnshare revoke` looks a typed name up only in the server's name cache (`usercache.json`), never through Mojang. The cache holds the players the server has seen recently and saves at most 1000 of them, so a guest who has dropped out of it cannot be named until they join again. Operators can still pick online players with selectors such as `@p`. When two cached guests have the same name, `/spawnshare revoke` with that name revokes both.
+`/spawnof` and `/spawnshare` look up offline players in the server's name cache (`usercache.json`), never through Mojang. The cache holds the players the server has seen recently and saves at most 1000 of them, so a player who has dropped out of it cannot be named until they join again. Operators can still pick online players with selectors such as `@p`. When two cached guests have the same name, `/spawnshare revoke` with that name revokes both.
 
 ## Documentation
 

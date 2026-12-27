@@ -12,12 +12,15 @@ import io.github.brainage04.brainagelib.access.OwnerAccessList;
 import io.github.brainage04.brainagelib.command.CachedPlayerArgument;
 import io.github.brainage04.brainagelib.help.HelpPage;
 import java.util.Collection;
+import java.util.List;
+import java.util.Locale;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.commands.arguments.GameProfileArgument;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.players.CachedUserNameToIdResolver;
 import net.minecraft.server.players.NameAndId;
 
 public final class SpawnCommandRegistration {
@@ -31,7 +34,7 @@ public final class SpawnCommandRegistration {
         dispatcher.register(
                 literal("spawnof")
                         .then(
-                                argument("player", EntityArgument.player())
+                                argument("player", GameProfileArgument.gameProfile())
                                         .executes(
                                                 SpawnCommandRegistration::teleportToSharedSpawn)));
         dispatcher.register(
@@ -50,7 +53,7 @@ public final class SpawnCommandRegistration {
                                                                         changeAccess(
                                                                                 context, false))))
                         .then(
-                                argument("players", EntityArgument.players())
+                                argument("players", GameProfileArgument.gameProfile())
                                         .executes(context -> changeAccess(context, true))));
         HelpPage.create(SpawnCommands.FEEDBACK, "spawncommands")
                 .command("/spawn", "teleport to the world spawn")
@@ -87,12 +90,45 @@ public final class SpawnCommandRegistration {
         if (guest == null) {
             return 0;
         }
-        final ServerPlayer owner = EntityArgument.getPlayer(context, "player");
-        if (!SpawnAccessData.get(source.getServer()).allows(owner.getUUID(), guest.getUUID())) {
+        final Collection<NameAndId> owners = knownPlayers(context, "player");
+        if (owners.size() > 1) {
+            throw EntityArgument.ERROR_NOT_SINGLE_PLAYER.create();
+        }
+        final NameAndId owner = owners.isEmpty() ? null : owners.iterator().next();
+        if (owner == null
+                || !SpawnAccessData.get(source.getServer()).allows(owner.id(), guest.getUUID())) {
             return SpawnCommands.FEEDBACK.failure(
-                    source, "%s has not shared their spawn with you.", owner.getScoreboardName());
+                    source,
+                    "%s has not shared their spawn with you.",
+                    owner == null ? CachedPlayerArgument.typed(context, "player") : owner.name());
         }
         return SpawnTeleportService.teleportToPersonalSpawn(guest, owner);
+    }
+
+    private static Collection<NameAndId> knownPlayers(
+            final CommandContext<CommandSourceStack> context, final String argument)
+            throws CommandSyntaxException {
+        final GameProfileArgument.Result result =
+                context.getArgument(argument, GameProfileArgument.Result.class);
+        if (result instanceof GameProfileArgument.SelectorResult) {
+            return result.getNames(context.getSource());
+        }
+        final String name = CachedPlayerArgument.typed(context, argument);
+        final ServerPlayer online = context.getSource().getServer().getPlayerList().getPlayer(name);
+        if (online != null) {
+            return List.of(online.nameAndId());
+        }
+        // get(String) asks Mojang on a cache miss (CachedUserNameToIdResolver.java:118).
+        if (context.getSource().getServer().services().nameToIdCache()
+                instanceof CachedUserNameToIdResolver cache) {
+            final CachedUserNameToIdResolver.GameProfileInfo profile =
+                    cache.profilesByName.get(name.toLowerCase(Locale.ROOT));
+            if (profile != null) {
+                return CachedPlayerArgument.resolve(
+                        context, argument, List.of(profile.nameAndId().id()));
+            }
+        }
+        return List.of();
     }
 
     private static int changeAccess(
@@ -104,16 +140,12 @@ public final class SpawnCommandRegistration {
             return 0;
         }
         final OwnerAccessList<UUID> access = SpawnAccessData.get(source.getServer());
-        final Collection<UUID> playerIds =
+        final Collection<NameAndId> guests =
                 grant
-                        ? EntityArgument.getPlayers(context, "players").stream()
-                                .map(ServerPlayer::getUUID)
-                                .toList()
+                        ? knownPlayers(context, "players")
                         : CachedPlayerArgument.resolve(
-                                        context, "players", access.guests(owner.getUUID()))
-                                .stream()
-                                .map(NameAndId::id)
-                                .toList();
+                                context, "players", access.guests(owner.getUUID()));
+        final List<UUID> playerIds = guests.stream().map(NameAndId::id).toList();
         final int changed =
                 grant
                         ? access.grant(owner.getUUID(), playerIds)
