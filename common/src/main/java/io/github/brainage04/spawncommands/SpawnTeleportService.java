@@ -5,8 +5,10 @@ import io.github.brainage04.brainagelib.teleport.TeleportTarget;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.level.portal.TeleportTransition;
+import net.minecraft.server.players.NameAndId;
+import net.minecraft.server.players.PlayerList;
 import net.minecraft.world.level.storage.LevelData;
+import org.jetbrains.annotations.Nullable;
 
 public final class SpawnTeleportService {
     private SpawnTeleportService() {}
@@ -28,50 +30,61 @@ public final class SpawnTeleportService {
 
     public static int teleportToPersonalSpawn(
             final ServerPlayer player, final ServerPlayer spawnOwner) {
-        final ServerPlayer.RespawnConfig config = spawnOwner.getRespawnConfig();
+        return teleportToPersonalSpawn(
+                player, spawnOwner.nameAndId(), spawnOwner.getRespawnConfig());
+    }
+
+    static int teleportToPersonalSpawn(final ServerPlayer player, final NameAndId owner) {
+        final PlayerList players = player.level().getServer().getPlayerList();
+        final ServerPlayer online = players.getPlayer(owner.id());
+        if (online != null) {
+            return teleportToPersonalSpawn(player, online);
+        }
+        final ServerPlayer.RespawnConfig config =
+                players.loadPlayerData(owner)
+                        .flatMap(tag -> tag.read("respawn", ServerPlayer.RespawnConfig.CODEC))
+                        .orElse(null);
+        return teleportToPersonalSpawn(player, owner, config);
+    }
+
+    private static int teleportToPersonalSpawn(
+            final ServerPlayer player,
+            final NameAndId owner,
+            final ServerPlayer.@Nullable RespawnConfig config) {
+        final boolean own = owner.id().equals(player.getUUID());
         if (config == null) {
-            if (spawnOwner == player) {
+            if (own) {
                 SpawnCommands.FEEDBACK.error(player, "You do not have a personal spawn point.");
             } else {
                 SpawnCommands.FEEDBACK.error(
-                        player,
-                        "%s does not have a personal spawn point.",
-                        spawnOwner.getScoreboardName());
+                        player, "%s does not have a personal spawn point.", owner.name());
             }
             return 0;
         }
-        if (player.level().getServer().getLevel(config.respawnData().dimension()) == null) {
+        final ServerLevel level =
+                player.level().getServer().getLevel(config.respawnData().dimension());
+        if (level == null) {
             SpawnCommands.FEEDBACK.error(player, "That personal spawn dimension is unavailable.");
             return 0;
         }
 
-        // Resolve like a vanilla respawn (bed/anchor stand-up position, exact forced position)
-        // without using an anchor charge. The world-spawn spread driven by the respawn radius
-        // gamerule never applies here.
-        final TeleportTransition respawn =
-                spawnOwner.findRespawnPositionAndUseSpawnBlock(
-                        false, TeleportTransition.DO_NOTHING);
-        if (respawn.missingRespawnBlock()) {
-            if (spawnOwner == player) {
+        final ServerPlayer.RespawnPosAngle respawn =
+                ServerPlayer.findRespawnAndUseSpawnBlock(level, config, false).orElse(null);
+        if (respawn == null) {
+            if (own) {
                 SpawnCommands.FEEDBACK.error(
                         player, "Your personal spawn point is missing or obstructed.");
             } else {
                 SpawnCommands.FEEDBACK.error(
-                        player,
-                        "%s's spawn point is missing or obstructed.",
-                        spawnOwner.getScoreboardName());
+                        player, "%s's spawn point is missing or obstructed.", owner.name());
             }
             return 0;
         }
-        final String label =
-                spawnOwner == player
-                        ? "your personal spawn"
-                        : spawnOwner.getScoreboardName() + "'s spawn";
+        final String label = own ? "your personal spawn" : owner.name() + "'s spawn";
         return SafeTeleport.teleportToRespawn(
                 SpawnCommands.FEEDBACK,
                 player,
-                TeleportTarget.at(
-                        respawn.newLevel(), respawn.position(), respawn.yRot(), respawn.xRot()),
+                TeleportTarget.at(level, respawn.position(), respawn.yaw(), respawn.pitch()),
                 label);
     }
 }

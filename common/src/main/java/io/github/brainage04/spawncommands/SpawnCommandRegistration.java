@@ -12,13 +12,18 @@ import io.github.brainage04.brainagelib.access.OwnerAccessList;
 import io.github.brainage04.brainagelib.command.CachedPlayerArgument;
 import io.github.brainage04.brainagelib.help.HelpPage;
 import java.util.Collection;
+import java.util.List;
+import java.util.Locale;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.commands.arguments.GameProfileArgument;
+import net.minecraft.commands.arguments.selector.EntitySelector;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.players.CachedUserNameToIdResolver;
 import net.minecraft.server.players.NameAndId;
+import net.minecraft.server.players.UserNameToIdResolver;
 
 public final class SpawnCommandRegistration {
     private SpawnCommandRegistration() {}
@@ -87,12 +92,48 @@ public final class SpawnCommandRegistration {
         if (guest == null) {
             return 0;
         }
-        final ServerPlayer owner = EntityArgument.getPlayer(context, "player");
-        if (!SpawnAccessData.get(source.getServer()).allows(owner.getUUID(), guest.getUUID())) {
+        final Collection<NameAndId> owners = knownPlayers(context, "player");
+        final NameAndId owner = owners.isEmpty() ? null : owners.iterator().next();
+        if (owner == null
+                || !SpawnAccessData.get(source.getServer()).allows(owner.id(), guest.getUUID())) {
             return SpawnCommands.FEEDBACK.failure(
-                    source, "%s has not shared their spawn with you.", owner.getScoreboardName());
+                    source,
+                    "%s has not shared their spawn with you.",
+                    owner == null ? CachedPlayerArgument.typed(context, "player") : owner.name());
         }
         return SpawnTeleportService.teleportToPersonalSpawn(guest, owner);
+    }
+
+    private static Collection<NameAndId> knownPlayers(
+            final CommandContext<CommandSourceStack> context, final String argument)
+            throws CommandSyntaxException {
+        final EntitySelector selector = context.getArgument(argument, EntitySelector.class);
+        final List<ServerPlayer> online = selector.findPlayers(context.getSource());
+        if (!online.isEmpty()) {
+            return online.stream().map(ServerPlayer::nameAndId).toList();
+        }
+        if (selector.usesSelector()) {
+            throw EntityArgument.NO_PLAYERS_FOUND.create();
+        }
+        final String name = CachedPlayerArgument.typed(context, argument);
+        final UserNameToIdResolver names =
+                context.getSource().getServer().services().nameToIdCache();
+        // get(String) asks Mojang on a cache miss (CachedUserNameToIdResolver.java:118).
+        final NameAndId profile;
+        if (names instanceof CachedUserNameToIdResolver cache) {
+            final CachedUserNameToIdResolver.GameProfileInfo entry =
+                    cache.profilesByName.get(name.toLowerCase(Locale.ROOT));
+            profile = entry == null ? null : entry.nameAndId();
+        } else {
+            profile = names.get(name).orElse(null);
+        }
+        return profile == null
+                ? List.of()
+                : names
+                        .get(profile.id())
+                        .filter(player -> player.name().equalsIgnoreCase(name))
+                        .stream()
+                        .toList();
     }
 
     private static int changeAccess(
@@ -104,16 +145,12 @@ public final class SpawnCommandRegistration {
             return 0;
         }
         final OwnerAccessList<UUID> access = SpawnAccessData.get(source.getServer());
-        final Collection<UUID> playerIds =
+        final Collection<NameAndId> guests =
                 grant
-                        ? EntityArgument.getPlayers(context, "players").stream()
-                                .map(ServerPlayer::getUUID)
-                                .toList()
+                        ? knownPlayers(context, "players")
                         : CachedPlayerArgument.resolve(
-                                        context, "players", access.guests(owner.getUUID()))
-                                .stream()
-                                .map(NameAndId::id)
-                                .toList();
+                                context, "players", access.guests(owner.getUUID()));
+        final List<UUID> playerIds = guests.stream().map(NameAndId::id).toList();
         final int changed =
                 grant
                         ? access.grant(owner.getUUID(), playerIds)

@@ -525,6 +525,7 @@ public final class SpawnCommandsGameTests {
 
     public static void ownersRevokeGuestsWhoAreOffline(final GameTestHelper helper) {
         final GameProfile leaver = new GameProfile(UUID.randomUUID(), "SpawnLeaver");
+        final BlockPos destination = helper.absolutePos(new BlockPos(3, 2, 3));
         try (GameTestPlayer owner = GameTestPlayer.join(helper, "SpawnKeeper")) {
             try (GameTestPlayer guest = GameTestPlayer.join(helper, leaver)) {
                 final String share = "spawnshare " + guest.player().getScoreboardName();
@@ -544,6 +545,47 @@ public final class SpawnCommandsGameTests {
                         execute(rejoined.player(), "spawnof SpawnKeeper") == 0,
                         "A revoked guest must be denied after rejoining");
             }
+        }
+        final GameProfile away = new GameProfile(UUID.randomUUID(), "SpawnAway");
+        try (GameTestPlayer owner = GameTestPlayer.join(helper, away)) {
+            owner.player()
+                    .setRespawnPosition(
+                            new ServerPlayer.RespawnConfig(
+                                    LevelData.RespawnData.of(
+                                            helper.getLevel().dimension(),
+                                            destination,
+                                            75.0F,
+                                            12.0F),
+                                    true),
+                            false);
+            helper.assertTrue(
+                    execute(owner.player(), "spawnshare SpawnLeaver") == 1,
+                    "Sharing must find an offline guest in the name cache");
+            helper.assertTrue(
+                    execute(owner.player(), "spawnshare SpawnNotCached") == 0,
+                    "An unknown name must not grant access");
+        }
+        try (GameTestPlayer guest = GameTestPlayer.join(helper, leaver);
+                GameTestPlayer stranger = GameTestPlayer.join(helper, "SpawnStranger")) {
+            guest.moveTo(helper, new BlockPos(1, 1, 1));
+            final Vec3 before = stranger.player().position();
+            helper.assertTrue(
+                    execute(stranger.player(), "spawnof SpawnAway") == 0
+                            && stranger.player().position().equals(before),
+                    "An offline owner's spawn must stay private");
+            helper.assertTrue(
+                    execute(guest.player(), "spawnof SpawnAway") == 1
+                            && guest.player().blockPosition().equals(destination)
+                            && guest.player().getYRot() == 75.0F
+                            && guest.player().getXRot() == 12.0F,
+                    "The returning guest must reach the offline owner's saved spawn");
+            helper.setBlock(new BlockPos(3, 2, 3), Blocks.STONE);
+            guest.moveTo(helper, new BlockPos(1, 1, 1));
+            final Vec3 start = guest.player().position();
+            helper.assertTrue(
+                    execute(guest.player(), "spawnof SpawnAway") == 0
+                            && guest.player().position().equals(start),
+                    "A blocked offline spawn must not send the guest to world spawn");
         }
         helper.succeed();
     }
