@@ -19,9 +19,11 @@ import java.util.concurrent.CompletableFuture;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.commands.arguments.GameProfileArgument;
+import net.minecraft.commands.arguments.selector.EntitySelector;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.players.CachedUserNameToIdResolver;
 import net.minecraft.server.players.NameAndId;
+import net.minecraft.server.players.UserNameToIdResolver;
 
 public final class SpawnCommandRegistration {
     private SpawnCommandRegistration() {}
@@ -34,7 +36,7 @@ public final class SpawnCommandRegistration {
         dispatcher.register(
                 literal("spawnof")
                         .then(
-                                argument("player", GameProfileArgument.gameProfile())
+                                argument("player", EntityArgument.player())
                                         .executes(
                                                 SpawnCommandRegistration::teleportToSharedSpawn)));
         dispatcher.register(
@@ -53,7 +55,7 @@ public final class SpawnCommandRegistration {
                                                                         changeAccess(
                                                                                 context, false))))
                         .then(
-                                argument("players", GameProfileArgument.gameProfile())
+                                argument("players", EntityArgument.players())
                                         .executes(context -> changeAccess(context, true))));
         HelpPage.create(SpawnCommands.FEEDBACK, "spawncommands")
                 .command("/spawn", "teleport to the world spawn")
@@ -91,9 +93,6 @@ public final class SpawnCommandRegistration {
             return 0;
         }
         final Collection<NameAndId> owners = knownPlayers(context, "player");
-        if (owners.size() > 1) {
-            throw EntityArgument.ERROR_NOT_SINGLE_PLAYER.create();
-        }
         final NameAndId owner = owners.isEmpty() ? null : owners.iterator().next();
         if (owner == null
                 || !SpawnAccessData.get(source.getServer()).allows(owner.id(), guest.getUUID())) {
@@ -108,27 +107,33 @@ public final class SpawnCommandRegistration {
     private static Collection<NameAndId> knownPlayers(
             final CommandContext<CommandSourceStack> context, final String argument)
             throws CommandSyntaxException {
-        final GameProfileArgument.Result result =
-                context.getArgument(argument, GameProfileArgument.Result.class);
-        if (result instanceof GameProfileArgument.SelectorResult) {
-            return result.getNames(context.getSource());
+        final EntitySelector selector = context.getArgument(argument, EntitySelector.class);
+        final List<ServerPlayer> online = selector.findPlayers(context.getSource());
+        if (!online.isEmpty()) {
+            return online.stream().map(ServerPlayer::nameAndId).toList();
+        }
+        if (selector.usesSelector()) {
+            throw EntityArgument.NO_PLAYERS_FOUND.create();
         }
         final String name = CachedPlayerArgument.typed(context, argument);
-        final ServerPlayer online = context.getSource().getServer().getPlayerList().getPlayer(name);
-        if (online != null) {
-            return List.of(online.nameAndId());
-        }
+        final UserNameToIdResolver names =
+                context.getSource().getServer().services().nameToIdCache();
         // get(String) asks Mojang on a cache miss (CachedUserNameToIdResolver.java:118).
-        if (context.getSource().getServer().services().nameToIdCache()
-                instanceof CachedUserNameToIdResolver cache) {
-            final CachedUserNameToIdResolver.GameProfileInfo profile =
+        final NameAndId profile;
+        if (names instanceof CachedUserNameToIdResolver cache) {
+            final CachedUserNameToIdResolver.GameProfileInfo entry =
                     cache.profilesByName.get(name.toLowerCase(Locale.ROOT));
-            if (profile != null) {
-                return CachedPlayerArgument.resolve(
-                        context, argument, List.of(profile.nameAndId().id()));
-            }
+            profile = entry == null ? null : entry.nameAndId();
+        } else {
+            profile = names.get(name).orElse(null);
         }
-        return List.of();
+        return profile == null
+                ? List.of()
+                : names
+                        .get(profile.id())
+                        .filter(player -> player.name().equalsIgnoreCase(name))
+                        .stream()
+                        .toList();
     }
 
     private static int changeAccess(

@@ -559,7 +559,7 @@ public final class SpawnCommandsGameTests {
                                     true),
                             false);
             helper.assertTrue(
-                    execute(owner.player(), "spawnshare spawnleaver") == 1,
+                    execute(owner.player(), "spawnshare SpawnLeaver") == 1,
                     "Sharing must find an offline guest in the name cache");
             helper.assertTrue(
                     execute(owner.player(), "spawnshare SpawnNotCached") == 0,
