@@ -71,7 +71,7 @@ public final class SpawnCommandRegistration {
                         "The owner can be offline.")
                 .operatorCommand(
                         "/spawncommands config [reload]",
-                        "show or re-read the settings",
+                        "show or reload settings",
                         "Reload reads spawncommands.json again.")
                 .operatorCommand(
                         "/spawncommands config reset_fall",
