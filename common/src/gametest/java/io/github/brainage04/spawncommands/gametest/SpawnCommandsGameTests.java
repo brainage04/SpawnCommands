@@ -372,7 +372,7 @@ public final class SpawnCommandsGameTests {
                     execute(ownerSource, "spawnshare " + guestSelector) == 0,
                     "Repeated sharing must return 0");
             assertMessage(
-                    helper, owner, "[SpawnCommands] Shared your spawn with 0 players.", 0xFFFF55);
+                    helper, owner, "[SpawnCommands] Shared your spawn with 0 players.", 0xFFFFFF);
             owner.clearMessages();
             helper.assertTrue(
                     execute(ownerSource, "spawnshare revoke " + guestSelector) == 1,
@@ -432,7 +432,8 @@ public final class SpawnCommandsGameTests {
                                 entry ->
                                         entry.modId().equals(SpawnCommands.MOD_ID)
                                                 && entry.helpCommand().equals("/spawncommands help")
-                                                && entry.adminConfigCommand() == null),
+                                                && "/spawncommands config"
+                                                        .equals(entry.adminConfigCommand())),
                 "SpawnCommands must be registered in /brainagelib");
         final var output = new CapturedCommandOutput();
         helper.getLevel()
@@ -523,6 +524,63 @@ public final class SpawnCommandsGameTests {
         helper.succeed();
     }
 
+    public static void spawnCommandsCheckDropsAndResetFalls(final GameTestHelper helper) {
+        final BlockPos floor = new BlockPos(3, 0, 3);
+        helper.setBlock(floor, Blocks.STONE);
+        final BlockPos high = helper.absolutePos(floor.above(6));
+        try (var owner = GameTestPlayer.join(helper, "SpawnHigh").gameMode(GameType.SURVIVAL);
+                var guest = GameTestPlayer.join(helper, "SpawnBelow").gameMode(GameType.SURVIVAL)) {
+            final ServerPlayer player = owner.player();
+            player.setRespawnPosition(
+                    new ServerPlayer.RespawnConfig(
+                            LevelData.RespawnData.of(
+                                    helper.getLevel().dimension(), high, 0.0F, 0.0F),
+                            true),
+                    false);
+            execute(player, "spawnshare SpawnBelow");
+            final var operator = withServerPermissions(player);
+            final String setting = "spawncommands config reset_fall ";
+            withWorldSpawn(
+                    helper,
+                    high,
+                    () -> {
+                        checkDrop(helper, owner, "spawn", high, true);
+                        checkDrop(helper, owner, "myspawn", high, true);
+                        try {
+                            execute(operator, setting + "disable");
+                            execute(operator, "spawncommands config reload");
+                            checkDrop(helper, owner, "spawn", high, false);
+                            checkDrop(helper, guest, "spawnof SpawnHigh", high, false);
+                        } finally {
+                            execute(operator, setting + "enable");
+                        }
+                    });
+        }
+        helper.succeed();
+    }
+
+    private static void checkDrop(
+            final GameTestHelper helper,
+            final GameTestPlayer joined,
+            final String command,
+            final BlockPos destination,
+            final boolean reset) {
+        joined.moveTo(helper, new BlockPos(3, 1, 3));
+        final ServerPlayer player = joined.player();
+        final Vec3 start = player.position();
+        player.fallDistance = 12;
+        helper.assertTrue(
+                execute(player, command) == 0
+                        && player.position().equals(start)
+                        && player.fallDistance == 12,
+                "/" + command + " must refuse a harmful drop without clearing the fall");
+        helper.assertTrue(
+                execute(player, command) == 1
+                        && player.blockPosition().equals(destination)
+                        && player.fallDistance == (reset ? 0 : 12),
+                "/" + command + " must honor reset_fall on confirmed arrival");
+    }
+
     public static void ownersRevokeGuestsWhoAreOffline(final GameTestHelper helper) {
         final GameProfile leaver = new GameProfile(UUID.randomUUID(), "SpawnLeaver");
         final BlockPos destination = helper.absolutePos(new BlockPos(3, 2, 3));
@@ -561,9 +619,13 @@ public final class SpawnCommandsGameTests {
             helper.assertTrue(
                     execute(owner.player(), "spawnshare SpawnLeaver") == 1,
                     "Sharing must find an offline guest in the name cache");
+            owner.clearMessages();
             helper.assertTrue(
-                    execute(owner.player(), "spawnshare SpawnNotCached") == 0,
-                    "An unknown name must not grant access");
+                    execute(owner.player(), "spawnshare SpawnNotCached") == 0
+                            && owner.messageTexts().stream()
+                                    .anyMatch(
+                                            text -> text.contains("does not remember SpawnNotCached")),
+                    "An unknown name must be distinguished from an existing grant");
         }
         try (GameTestPlayer guest = GameTestPlayer.join(helper, leaver);
                 GameTestPlayer stranger = GameTestPlayer.join(helper, "SpawnStranger")) {
@@ -573,9 +635,11 @@ public final class SpawnCommandsGameTests {
                     execute(stranger.player(), "spawnof SpawnAway") == 0
                             && stranger.player().position().equals(before),
                     "An offline owner's spawn must stay private");
+            guest.player().fallDistance = 12;
             helper.assertTrue(
                     execute(guest.player(), "spawnof SpawnAway") == 1
                             && guest.player().blockPosition().equals(destination)
+                            && guest.player().fallDistance == 0
                             && guest.player().getYRot() == 75.0F
                             && guest.player().getXRot() == 12.0F,
                     "The returning guest must reach the offline owner's saved spawn");
@@ -864,7 +928,15 @@ public final class SpawnCommandsGameTests {
                             "spawnshare SpawnStyled",
                             "spawnshare revoke SpawnStyled",
                             "spawncommands",
-                            "spawncommands help"));
+                            "spawncommands help",
+                            "spawncommands config",
+                            "spawncommands config status",
+                            "spawncommands config reset_fall",
+                            "spawncommands config reset_fall status",
+                            "spawncommands config reset_fall enable",
+                            "spawncommands config reset_fall disable",
+                            "spawncommands config reset_fall toggle",
+                            "spawncommands config reload"));
             helper.assertTrue(guest.clicks() == 0, "Nobody else may hear the clicks");
         }
         helper.succeed();

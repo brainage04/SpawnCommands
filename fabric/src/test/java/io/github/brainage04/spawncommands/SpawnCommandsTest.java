@@ -7,18 +7,41 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import com.google.gson.JsonParser;
 import com.mojang.serialization.JsonOps;
 import io.github.brainage04.brainagelib.access.OwnerAccessList;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.List;
 import java.util.UUID;
 import net.minecraft.SharedConstants;
 import net.minecraft.server.Bootstrap;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 class SpawnCommandsTest {
     @BeforeAll
     static void bootstrapMinecraft() {
         SharedConstants.tryDetectVersion();
         Bootstrap.bootStrap();
+    }
+
+    @Test
+    void onlyAnExplicitFalseKeepsFalls(@TempDir final Path directory) throws IOException {
+        final Path config = directory.resolve("spawncommands.json");
+        try {
+            SpawnCommandsConfig.load(directory);
+            assertTrue(SpawnCommandsConfig.resetFall());
+            Files.writeString(config, "{\"reset_fall\":false}");
+            SpawnCommandsConfig.load(directory);
+            assertFalse(SpawnCommandsConfig.resetFall());
+            final String invalid = "{\"reset_fall\":\"false\"}";
+            Files.writeString(config, invalid);
+            SpawnCommandsConfig.load(directory);
+            assertTrue(SpawnCommandsConfig.resetFall());
+            assertEquals(invalid, Files.readString(config));
+        } finally {
+            SpawnCommandsConfig.load(directory.resolve("reset"));
+        }
     }
 
     @Test

@@ -57,6 +57,11 @@ public final class SpawnCommandsGameTest {
     }
 
     @GameTest
+    public void spawnCommandsCheckDropsAndResetFalls(final GameTestHelper helper) {
+        SpawnCommandsGameTests.spawnCommandsCheckDropsAndResetFalls(helper);
+    }
+
+    @GameTest
     public void ownersRevokeGuestsWhoAreOffline(final GameTestHelper helper) {
         SpawnCommandsGameTests.ownersRevokeGuestsWhoAreOffline(helper);
     }

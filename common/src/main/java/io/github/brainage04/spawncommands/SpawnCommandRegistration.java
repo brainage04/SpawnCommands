@@ -63,10 +63,22 @@ public final class SpawnCommandRegistration {
                 .command(
                         "/spawnshare <players>",
                         "let players use your spawn",
-                        "They teleport there with /spawnof.")
+                        "You can name offline players the server remembers. They use /spawnof.")
                 .command("/spawnshare revoke <players>", "take that access away")
-                .command("/spawnof <player>", "teleport to a spawn shared with you")
+                .command(
+                        "/spawnof <player>",
+                        "teleport to a spawn shared with you",
+                        "The owner can be offline.")
+                .operatorCommand(
+                        "/spawncommands config [reload]",
+                        "show or re-read the settings",
+                        "Reload reads spawncommands.json again.")
+                .operatorCommand(
+                        "/spawncommands config reset_fall",
+                        "clear falls on arrival",
+                        "Use disable to keep a fall, enable to clear it, or toggle to switch.")
                 .register(dispatcher);
+        dispatcher.register(literal(SpawnCommands.MOD_ID).then(SpawnCommandsConfig.command()));
     }
 
     private static int teleportToWorldSpawn(final CommandContext<CommandSourceStack> context) {
@@ -150,6 +162,12 @@ public final class SpawnCommandRegistration {
                         ? knownPlayers(context, "players")
                         : CachedPlayerArgument.resolve(
                                 context, "players", access.guests(owner.getUUID()));
+        if (grant && guests.isEmpty()) {
+            return SpawnCommands.FEEDBACK.failure(
+                    source,
+                    "The server does not remember %s. They need to join before you can share.",
+                    CachedPlayerArgument.typed(context, "players"));
+        }
         final List<UUID> playerIds = guests.stream().map(NameAndId::id).toList();
         final int changed =
                 grant

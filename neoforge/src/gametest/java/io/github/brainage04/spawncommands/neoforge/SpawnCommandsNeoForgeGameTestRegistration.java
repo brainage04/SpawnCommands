@@ -71,6 +71,10 @@ public final class SpawnCommandsNeoForgeGameTestRegistration {
                 SpawnCommandsGameTests::worldSpawnInAnUnloadedChunkTeleportsAfterLoadingIt);
         register(
                 event,
+                "spawn_commands_check_drops_and_reset_falls",
+                SpawnCommandsGameTests::spawnCommandsCheckDropsAndResetFalls);
+        register(
+                event,
                 "owners_revoke_guests_who_are_offline",
                 SpawnCommandsGameTests::ownersRevokeGuestsWhoAreOffline);
     }

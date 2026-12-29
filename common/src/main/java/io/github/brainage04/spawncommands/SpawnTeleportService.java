@@ -25,7 +25,8 @@ public final class SpawnTeleportService {
                 SpawnCommands.FEEDBACK,
                 player,
                 TeleportTarget.onFloorOf(level, spawn.pos(), spawn.yaw(), spawn.pitch()),
-                "world spawn");
+                "world spawn",
+                SpawnCommandsConfig.resetFall());
     }
 
     public static int teleportToPersonalSpawn(
@@ -85,6 +86,7 @@ public final class SpawnTeleportService {
                 SpawnCommands.FEEDBACK,
                 player,
                 TeleportTarget.at(level, respawn.position(), respawn.yaw(), respawn.pitch()),
-                label);
+                label,
+                SpawnCommandsConfig.resetFall());
     }
 }

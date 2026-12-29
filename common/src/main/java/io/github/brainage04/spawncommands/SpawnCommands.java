@@ -17,16 +17,17 @@ public final class SpawnCommands {
     private SpawnCommands() {}
 
     public static void initialize() {
-        IServerPlatform.get()
-                .onRegisterCommands(
-                        (dispatcher, context, selection) ->
-                                SpawnCommandRegistration.register(dispatcher));
+        final IServerPlatform platform = IServerPlatform.get();
+        SpawnCommandsConfig.load(platform.configDirectory());
+        platform.onRegisterCommands(
+                (dispatcher, context, selection) -> SpawnCommandRegistration.register(dispatcher));
         ServerModHelpRegistry.register(
-                ServerModHelpEntry.playerOnly(
+                new ServerModHelpEntry(
                         MOD_ID,
                         MOD_NAME,
                         "Adds world, personal, and shared player spawn commands.",
-                        "/spawncommands help"));
+                        "/spawncommands help",
+                        "/spawncommands config"));
         LOGGER.info("{} initialized.", MOD_NAME);
     }
 
