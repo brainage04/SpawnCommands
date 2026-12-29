@@ -624,7 +624,9 @@ public final class SpawnCommandsGameTests {
                     execute(owner.player(), "spawnshare SpawnNotCached") == 0
                             && owner.messageTexts().stream()
                                     .anyMatch(
-                                            text -> text.contains("does not remember SpawnNotCached")),
+                                            text ->
+                                                    text.contains(
+                                                            "does not remember SpawnNotCached")),
                     "An unknown name must be distinguished from an existing grant");
         }
         try (GameTestPlayer guest = GameTestPlayer.join(helper, leaver);
