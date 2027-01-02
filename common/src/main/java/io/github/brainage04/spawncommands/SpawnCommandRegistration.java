@@ -127,15 +127,20 @@ public final class SpawnCommandRegistration {
         if (selector.usesSelector()) {
             throw EntityArgument.NO_PLAYERS_FOUND.create();
         }
-        final String name = CachedPlayerArgument.typed(context, argument);
-        final UserNameToIdResolver names =
-                context.getSource().getServer().services().nameToIdCache();
+        return cachedPlayers(
+                context.getSource().getServer().services().nameToIdCache(),
+                CachedPlayerArgument.typed(context, argument));
+    }
+
+    static List<NameAndId> cachedPlayers(final UserNameToIdResolver names, final String name) {
         // get(String) asks Mojang on a cache miss (CachedUserNameToIdResolver.java:118).
         final NameAndId profile;
         if (names instanceof CachedUserNameToIdResolver cache) {
             final CachedUserNameToIdResolver.GameProfileInfo entry =
                     cache.profilesByName.get(name.toLowerCase(Locale.ROOT));
-            profile = entry == null ? null : entry.nameAndId();
+            final boolean expired =
+                    entry != null && System.currentTimeMillis() >= entry.expirationDate().getTime();
+            profile = entry == null || expired ? null : entry.nameAndId();
         } else {
             profile = names.get(name).orElse(null);
         }

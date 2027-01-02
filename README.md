@@ -23,7 +23,7 @@ SpawnCommands is a server-side Fabric and NeoForge mod for Minecraft 26.3 that a
 
 ## Commands
 
-- `/spawn` - teleports you to the world's configured spawn dimension, position and rotation, on top of the floor in the spawn block (farmland, a slab, a floor built over the spawn, or the top of a fence or wall just below it). If there is no room for you there, even to crawl, the command fails and you stay where you are
+- `/spawn` - uses the server's effective world spawn, including its rotation, world border adjustment and Overworld fallback for a missing dimension. You land on top of the floor in the spawn block (farmland, a slab, a floor built over the spawn, or the top of a fence or wall just below it). If there is no room for you there, even to crawl, the command fails and you stay where you are
 - `/myspawn` - teleports you to your vanilla personal respawn point
 - `/spawnof <player>` - teleports you to a shared spawn, even while its owner is offline
 - `/spawnshare <players>` - grants players access to your personal spawn, even while they are offline

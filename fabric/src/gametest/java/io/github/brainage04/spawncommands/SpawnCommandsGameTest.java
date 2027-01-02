@@ -37,6 +37,11 @@ public final class SpawnCommandsGameTest {
     }
 
     @GameTest
+    public void worldSpawnUsesTheServersEffectiveSpawn(final GameTestHelper helper) {
+        SpawnCommandsGameTests.worldSpawnUsesTheServersEffectiveSpawn(helper);
+    }
+
+    @GameTest
     public void everyCommandAnswersInTheSharedStyle(final GameTestHelper helper) {
         SpawnCommandsGameTests.everyCommandAnswersInTheSharedStyle(helper);
     }

@@ -14,6 +14,9 @@ import java.util.List;
 import java.util.UUID;
 import net.minecraft.SharedConstants;
 import net.minecraft.server.Bootstrap;
+import net.minecraft.server.players.CachedUserNameToIdResolver;
+import net.minecraft.server.players.NameAndId;
+import net.minecraft.server.players.UserNameToIdResolver;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -42,6 +45,27 @@ class SpawnCommandsTest {
         } finally {
             SpawnCommandsConfig.load(directory.resolve("reset"));
         }
+    }
+
+    @Test
+    void cachedPlayerLookupIgnoresExpiredCacheEntries(@TempDir final Path directory)
+            throws IOException {
+        final Path cache = directory.resolve("usercache.json");
+        Files.writeString(
+                cache,
+                "[{\"uuid\":\"00000000-0000-0000-0000-000000000011\","
+                        + "\"name\":\"SpawnExpired\","
+                        + "\"expiresOn\":\"2000-01-01 00:00:00 +0000\"},"
+                        + "{\"uuid\":\"00000000-0000-0000-0000-000000000012\","
+                        + "\"name\":\"SpawnCached\","
+                        + "\"expiresOn\":\"2999-01-01 00:00:00 +0000\"}]");
+        final UserNameToIdResolver names = new CachedUserNameToIdResolver(null, cache.toFile());
+        assertTrue(
+                SpawnCommandRegistration.cachedPlayers(names, "SpawnExpired").isEmpty(),
+                "An expired cache entry must not be named");
+        final List<NameAndId> cached = SpawnCommandRegistration.cachedPlayers(names, "spawncached");
+        assertEquals(1, cached.size());
+        assertEquals("SpawnCached", cached.getFirst().name());
     }
 
     @Test

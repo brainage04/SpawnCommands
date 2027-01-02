@@ -23,11 +23,13 @@ import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.SectionPos;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
 import net.minecraft.network.protocol.game.ClientboundSoundPacket;
 import net.minecraft.network.protocol.game.ClientboundSystemChatPacket;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -156,6 +158,68 @@ public final class SpawnCommandsGameTests {
                     player.getYRot() == 123.0F && player.getXRot() == 14.0F,
                     "/spawn must preserve configured rotation");
         } finally {
+            overworld.setRespawnData(previous);
+        }
+        helper.succeed();
+    }
+
+    public static void worldSpawnUsesTheServersEffectiveSpawn(final GameTestHelper helper) {
+        final var server = helper.getLevel().getServer();
+        final var overworld = server.overworld();
+        final LevelData.RespawnData previous = overworld.getLevelData().getRespawnData();
+        final var border = overworld.getWorldBorder();
+        final double previousCenterX = border.getCenterX();
+        final double previousCenterZ = border.getCenterZ();
+        final double previousSize = border.getSize();
+        try (GameTestPlayer mock = GameTestPlayer.mock(helper)) {
+            final ServerPlayer player = mock.player();
+            final BlockPos center = helper.absolutePos(new BlockPos(4, 2, 4));
+            final double centerX = center.getX() + 0.5D;
+            final double centerZ = center.getZ() + 0.5D;
+            final BlockPos raw = helper.absolutePos(new BlockPos(1, 2, 4));
+            final BlockPos expected =
+                    new BlockPos(
+                            center.getX(),
+                            overworld.getHeight(
+                                    Heightmap.Types.MOTION_BLOCKING, center.getX(), center.getZ()),
+                            center.getZ());
+            border.setCenter(centerX, centerZ);
+            border.setSize(4.0D);
+            overworld.setRespawnData(
+                    LevelData.RespawnData.of(overworld.dimension(), raw, 0.0F, 0.0F));
+            mock.moveTo(helper, new BlockPos(4, 2, 5));
+            helper.assertTrue(
+                    execute(player, "spawn") == 1,
+                    "A world spawn outside the world border must use the border-adjusted spawn");
+            helper.assertTrue(
+                    player.position().equals(Vec3.atBottomCenterOf(expected)),
+                    "/spawn must land at the border-adjusted world spawn "
+                            + expected
+                            + ", landed on "
+                            + player.position());
+            border.setCenter(previousCenterX, previousCenterZ);
+            border.setSize(previousSize);
+            final BlockPos fallback = center;
+            overworld.setRespawnData(
+                    LevelData.RespawnData.of(
+                            ResourceKey.create(
+                                    Registries.DIMENSION, SpawnCommands.of("missing_dimension")),
+                            fallback,
+                            0.0F,
+                            0.0F));
+            mock.moveTo(helper, new BlockPos(5, 2, 4));
+            helper.assertTrue(
+                    execute(player, "spawn") == 1,
+                    "A world spawn in an unavailable dimension must fall back to the Overworld");
+            helper.assertTrue(
+                    player.position().equals(Vec3.atBottomCenterOf(fallback)),
+                    "/spawn must land at the Overworld spawn "
+                            + fallback
+                            + ", landed on "
+                            + player.position());
+        } finally {
+            border.setCenter(previousCenterX, previousCenterZ);
+            border.setSize(previousSize);
             overworld.setRespawnData(previous);
         }
         helper.succeed();

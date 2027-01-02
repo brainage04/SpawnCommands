@@ -15,12 +15,10 @@ public final class SpawnTeleportService {
 
     public static int teleportToWorldSpawn(final ServerPlayer player) {
         final MinecraftServer server = player.level().getServer();
-        final LevelData.RespawnData spawn = server.overworld().getLevelData().getRespawnData();
-        final ServerLevel level = server.getLevel(spawn.dimension());
-        if (level == null) {
-            SpawnCommands.FEEDBACK.error(player, "The world spawn dimension is unavailable.");
-            return 0;
-        }
+        // The effective spawn is clipped to the world border and falls back to the Overworld
+        // when its configured dimension is unavailable, as a vanilla respawn does.
+        final ServerLevel level = server.findRespawnDimension();
+        final LevelData.RespawnData spawn = level.getRespawnData();
         return SafeTeleport.teleport(
                 SpawnCommands.FEEDBACK,
                 player,
