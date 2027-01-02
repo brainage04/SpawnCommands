@@ -20,6 +20,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.ServerPlayerSuggestionContext;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.SectionPos;
@@ -932,9 +933,16 @@ public final class SpawnCommandsGameTests {
     }
 
     private static List<String> suggestions(final ServerPlayer player, final String input) {
-        final var dispatcher = player.level().getServer().getCommands().getDispatcher();
-        final var parse = dispatcher.parse(input, player.createCommandSourceStack());
-        return dispatcher.getCompletionSuggestions(parse).join().getList().stream()
+        return player
+                .level()
+                .getServer()
+                .getCommands()
+                .suggestionBox()
+                .parse(input, new ServerPlayerSuggestionContext(player))
+                .computeSuggestions()
+                .join()
+                .getList()
+                .stream()
                 .map(Suggestion::getText)
                 .toList();
     }
@@ -972,7 +980,7 @@ public final class SpawnCommandsGameTests {
 
     private static int execute(final CommandSourceStack source, final String command) {
         try {
-            return source.getServer().getCommands().getDispatcher().execute(command, source);
+            return CommandAnswers.execute(source, command);
         } catch (CommandSyntaxException exception) {
             throw new AssertionError("Could not execute /" + command, exception);
         }
@@ -1019,7 +1027,7 @@ public final class SpawnCommandsGameTests {
                 "Expected only \"" + text + "\", got " + player.messageTexts());
         final List<Integer> colors = new ArrayList<>();
         messages.getFirst()
-                .visit(
+                .visitWithoutResult(
                         (style, segment) -> {
                             if (!segment.isEmpty()) {
                                 colors.add(style.getColor().getValue());
