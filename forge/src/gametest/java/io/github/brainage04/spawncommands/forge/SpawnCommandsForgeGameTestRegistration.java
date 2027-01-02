@@ -41,6 +41,10 @@ public final class SpawnCommandsForgeGameTestRegistration {
                 SpawnCommandsGameTests::worldSpawnUsesItsConfiguredDimensionAndRotation);
         register(
                 event,
+                "world_spawn_uses_the_servers_effective_spawn",
+                SpawnCommandsGameTests::worldSpawnUsesTheServersEffectiveSpawn);
+        register(
+                event,
                 "every_command_answers_in_the_shared_style",
                 SpawnCommandsGameTests::everyCommandAnswersInTheSharedStyle);
         register(
