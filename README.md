@@ -1,6 +1,6 @@
 # SpawnCommands
 
-SpawnCommands is a server-side Fabric and NeoForge mod for Minecraft 26.3 that adds commands for world, personal and explicitly shared spawn points.
+SpawnCommands is a server-side Fabric and NeoForge mod for Minecraft 26.4.1 that adds commands for world, personal and explicitly shared spawn points.
 
 ## Features
 
@@ -16,10 +16,10 @@ SpawnCommands is a server-side Fabric and NeoForge mod for Minecraft 26.3 that a
 
 ## Requirements
 
-- Minecraft 26.3
+- Minecraft 26.4.1
 - Java 25+
-- Fabric Loader 0.19.5+ w/ [Fabric API](https://modrinth.com/mod/fabric-api) or NeoForge 26.3.0.99+
-- [BrainageLib](https://github.com/brainage04/BrainageLib) 3.4.0+ and below 4.0.0 ([build instructions](docs/DEVELOPMENT.md))
+- Fabric Loader 0.20.0+ w/ [Fabric API](https://modrinth.com/mod/fabric-api) or NeoForge 26.4.0.0-beta+
+- [BrainageLib](https://github.com/brainage04/BrainageLib) 1.0.0+ and below 2.0.0 ([build instructions](docs/DEVELOPMENT.md))
 
 ## Commands
 

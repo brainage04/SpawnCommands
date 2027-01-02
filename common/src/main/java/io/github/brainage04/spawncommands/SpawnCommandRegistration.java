@@ -20,6 +20,9 @@ import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.commands.arguments.GameProfileArgument;
 import net.minecraft.commands.arguments.selector.EntitySelector;
+import net.minecraft.commands.suggestions.SuggestionContext;
+import net.minecraft.commands.suggestions.SuggestionProviders;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.players.CachedUserNameToIdResolver;
 import net.minecraft.server.players.NameAndId;
@@ -48,8 +51,9 @@ public final class SpawnCommandRegistration {
                                                                 "players",
                                                                 GameProfileArgument.gameProfile())
                                                         .suggests(
-                                                                SpawnCommandRegistration
-                                                                        ::suggestGuests)
+                                                                SuggestionProviders.serverOnly(
+                                                                        SpawnCommandRegistration
+                                                                                ::suggestGuests))
                                                         .executes(
                                                                 context ->
                                                                         changeAccess(
@@ -192,14 +196,13 @@ public final class SpawnCommandRegistration {
     // A completion request from a source that is not a player gets no suggestions and no message:
     // requirePlayer would answer a Tab press with chat.
     private static CompletableFuture<Suggestions> suggestGuests(
-            final CommandContext<CommandSourceStack> context, final SuggestionsBuilder builder) {
-        final ServerPlayer owner = context.getSource().getPlayer();
-        if (owner == null) {
+            final MinecraftServer server,
+            final CommandContext<? extends SuggestionContext> context,
+            final SuggestionsBuilder builder) {
+        if (!(context.getSource().entity() instanceof ServerPlayer owner)) {
             return Suggestions.empty();
         }
         return CachedPlayerArgument.suggest(
-                context,
-                builder,
-                SpawnAccessData.get(context.getSource().getServer()).guests(owner.getUUID()));
+                server, builder, SpawnAccessData.get(server).guests(owner.getUUID()));
     }
 }
